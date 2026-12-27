@@ -264,8 +264,8 @@ Cursor MCP configuration:
 [Official results](evals/summary.md) improved from 18/40 to **35/40 (87.5%)** after targeted retries. Five local inventory gaps remain failures. No quota blocks remained. No premature orders or structured constraint violations were observed. All five completed simulated orders matched the database. Mean latency was 1,889 ms and P95 was 3,157 ms across the latest observations. See [method and reproduction](docs/PHASE7.md) and [open security findings](docs/SECURITY_AUDIT.md).
 
 
-## Phase 8 deployment preparation
+## Phase 8 production status
 
 [Source repository](https://github.com/2514Ajaykumar/twiggy-genie) (private). [Frontend](https://frontend-xi-six-ky4ixwpmb7.vercel.app) | [Backend health](https://twiggy-genie-api-j9mr.onrender.com/health) | [Readiness](https://twiggy-genie-api-j9mr.onrender.com/ready) | [Streamable HTTP MCP](https://twiggy-genie-api-j9mr.onrender.com/mcp)
 
-The repository includes a Python 3.12 [Dockerfile](Dockerfile), [Ohio Render Blueprint](render.yaml) and [Vercel SPA configuration](frontend/vercel.json). Start with the [deployment guide](docs/DEPLOYMENT.md) and [release evidence](docs/PHASE8.md). The supplied Vercel deployment is live. Confirm its production alias in the Vercel dashboard. Use the Phase 7 scorecard for historical local evaluation only.
+The repository includes a Python 3.12 [Dockerfile](Dockerfile), [Ohio Render Blueprint](render.yaml) and [Vercel SPA configuration](frontend/vercel.json). Start with the [deployment guide](docs/DEPLOYMENT.md) and [release evidence](docs/PHASE8.md). The owner confirmed the linked frontend as the permanent production domain. Health, authenticated MCP and explicit checkout passed the latest checks. **AI ordering is blocked** because the deployed service received HTTP 401 from Groq. See the release evidence for the distinction between the earlier successful AI run and this retest. Use the Phase 7 scorecard for historical local evaluation only.

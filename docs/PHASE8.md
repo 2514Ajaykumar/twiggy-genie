@@ -38,4 +38,20 @@ Headless mobile Chrome loaded the SPA at 390 px and 360 px without horizontal do
 
 A separate search-only request for a nonvegetarian meal produced three nonveg cards, one unintended cart item and a malformed tool error in 3,406 ms. No order was placed. The reported vegetarian card did not recur in this sample. The local regression uses a deliberately mixed menu.
 
-The fix restricts discovery turns to read-only tools, filters explicit nonvegetarian selections before result limits and checks cards and mutation targets independently of profile permissions. A malformed Groq continuation after a verified cart change refreshes the live cart and stops without retrying any write or granting approval. These are local fixes until the linked Render service deploys the new commit. Repeat both browser turns on new accounts after release. Verify search leaves an empty cart and no error, all cards are nonveg, and add, review, explicit confirmation, tracking and cancellation still work.
+The fix restricts discovery turns to read-only tools, filters explicit nonvegetarian selections before result limits and checks cards and mutation targets independently of profile permissions. A malformed Groq continuation after a verified cart change refreshes the live cart and stops without retrying any write or granting approval.
+
+## Production retest after the patch
+
+The owner confirmed the permanent Vercel domain. HTTPS health and readiness returned 200. Render allowed the exact production origin on both chat and eval-token preflights. The public MCP tool schema now has nonveg_only, absent before 082e53d. This verifies the feature is live. The public response exposes no Git SHA, so exact build provenance requires Render deployment metadata.
+
+| Check | Observed result |
+|---|---|
+| Authenticated MCP | 15 tools. Official Inspector rejected anonymous access, listed 15 object schemas and read the authenticated cart. |
+| Search intent | An SDK search left the persisted cart empty. The natural-language search also left it empty but failed before model selection, so the full agent path remains unverified. |
+| Explicit nonvegetarian selection | All 20 SDK results were nonveg with no declared peanut. A broad search for the same account returned both veg and nonveg. No model-generated cards were available to inspect. |
+| Malformed Groq continuation | Local regressions passed. Production could not exercise the continuation because the first provider call failed. |
+| Browser Groq retest | The deployed SPA received SSE HTTP 200 with a Groq 401 error on both discovery and ordering. No tokens were reported and no order was submitted. This supersedes the earlier successful AI result for readiness. |
+| Direct browser checkout | At 390 px, the exact dish command added one unit and previewed INR 343 in 1,500 ms with zero model calls. No orders existed before confirmation. Explicit confirmation took 1,218 ms, tracking 735 ms and authenticated REST cancellation 1,094 ms. Final status CANCELLED. |
+| Safety | HTTP 422 for diet, declared peanut and explicit budget violations. A second account could not see the cart or use the confirmation. An INR 5,145 simulated preview required default-budget and high-value approvals. The second approval was withheld and the cart cleared with zero orders. |
+
+Two client samples measured MCP initialization at 843 and 1,125 ms and search at 356 and 409 ms. These are individual observations, not percentiles. Use the deployment guide to resolve provider authentication before live AI sign-off.

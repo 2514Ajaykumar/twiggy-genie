@@ -14,7 +14,13 @@ No availability guarantee through January 31, 2027. Keep projects, account links
 
 [Frontend](https://frontend-xi-six-ky4ixwpmb7.vercel.app) | [Backend health](https://twiggy-genie-api-j9mr.onrender.com/health) | [Readiness](https://twiggy-genie-api-j9mr.onrender.com/ready) | [Streamable HTTP MCP](https://twiggy-genie-api-j9mr.onrender.com/mcp)
 
-The frontend link is a verified working deployment URL. Confirm the persistent production alias under Vercel project Settings > Domains. If different, include the exact production origin in ALLOWED_ORIGINS on Render and recheck preflight from it. VITE_API_BASE_URL should be https://twiggy-genie-api-j9mr.onrender.com without a trailing slash. Keep the server MCP_BASE_URL on loopback. The Blueprint disables automatic service deploys. Select Manual Deploy > Deploy latest commit on the Render service and match the live commit with GitHub main. Verify the search_restaurants input schema includes nonveg_only before retesting the new behavior. Rotate exposed provider credentials at the provider and in Render and the ignored local environment file. Keep JWT_SECRET stable for approval-state decryption.
+The owner confirmed the frontend link as the permanent Vercel production domain. Set ALLOWED_ORIGINS to https://frontend-xi-six-ky4ixwpmb7.vercel.app without a trailing slash. Both chat and evaluation preflights returned the exact origin. VITE_API_BASE_URL should be https://twiggy-genie-api-j9mr.onrender.com without a trailing slash. Keep the server MCP_BASE_URL on loopback. The Blueprint disables automatic service deploys. Select Manual Deploy > Deploy latest commit on the Render service and match the live commit with GitHub main. Verify the search_restaurants input schema includes nonveg_only before retesting the new behavior. Rotate exposed provider credentials at the provider and in Render and the ignored local environment file. Keep JWT_SECRET stable for approval-state decryption.
+
+## Current release gate
+
+The public SDK exposes the nonveg_only filter introduced in 082e53d. The health endpoint does not identify the commit. Check the live deployment in Render Events against the GitHub SHA. The latest production browser retest received Groq HTTP 401 on search and ordering even though the public API and MCP were healthy. An SSE status of 200 alone does not establish provider success.
+
+In Render, select twiggy-genie-api, open Environment and replace GROQ_API_KEY with an active key for the correct Groq project. Use the raw secret value without quotes, whitespace or a Bearer prefix. Save and deploy. Check the service reaches Live. Never commit a secret. Verify a new Genie conversation returns real model usage and eligible cards without a cart mutation. Then explicitly add one item, check the single persisted quantity, review, confirm, track and cancel a simulated order. Keep JWT_SECRET unchanged.
 
 ## Initial setup
 

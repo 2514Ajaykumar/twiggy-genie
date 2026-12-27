@@ -205,3 +205,9 @@ Verified origin fetch and push URLs for 2514Ajaykumar/twiggy-genie. Anonymous Gi
 Public HTTPS, origin preflights, official Inspector discovery and authenticated cart passed. Chrome mobile checkout reached review in 2,109 ms, required explicit confirmation, tracked the INR 228 order and verified cancellation through REST. Reproduced an unintended add and tool formatting failure on a separate search turn. See docs/PHASE8.md for measurements and limitations.
 
 Local backend python -m pytest -q --tb=short --disable-warnings passed 123 tests with one warning. python ../evals/security_checks.py passed including real nonveg-only MCP filtering and rejection of a vegetarian add. python scripts/checkout_races.py --smoke passed the controlled-provider approval and rollback checks. No frontend changes. Confirm the Vercel production alias and redeploy Render before marking the fixes live.
+
+### Phase 8 production retest following 082e53d
+
+Confirmed permanent Vercel origin and passing Render preflights. The public schema includes nonveg_only. Exact Render SHA unavailable through public health. Official SDK and Inspector passed discovery and authenticated cart checks. Explicit search returned 20 nonveg dishes with no declared peanut and no cart change. Diet, allergen, budget, owner isolation and both extra approvals passed on temporary accounts. Mobile exact-dish checkout placed and cancelled an INR 343 simulated order after explicit confirmation.
+
+Backend python -m pytest -q --tb=short --disable-warnings passed 123 tests with one warning. Public browser search and ordering returned Groq 401 inside SSE with no reported usage. Successful live model generation, natural-language regression checks and post-mutation recovery remain unverified. See docs/PHASE8.md and docs/DEPLOYMENT.md. No Phase 9 work.
