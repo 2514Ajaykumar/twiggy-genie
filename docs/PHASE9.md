@@ -18,6 +18,12 @@ The captures use a disposable PostgreSQL instance, the production frontend build
 
 ## Verification scope
 
+On December 27 the local suite passed 135 tests with one warning. Five PostgreSQL concurrency and rollback checks, the security suite, Inspector and MCP smoke passed. TypeScript, Vite (1,578 modules) and npm audit (zero reported vulnerabilities) passed. The Chrome run verified owner isolation, cancellation, refresh during preparation, delivery, budget revalidation, “Show me my usual”, memory reset and controlled speech events.
+
+After waiting for Groq quota, the local HTTP smoke ran seven mixed-language turns across two conversations. The first search used openai/gpt-oss-20b, one model call, two MCP calls and 961 reported tokens in 1,703 ms. The remaining six turns used deterministic checks. The cart reached INR 686 for two portions. Both Hindi approval phrases left zero orders. The smoke then cleared the test cart.
+
+The database upgrade to aa5010000003 was verified on Neon. GitHub main received the implementation in 1e7fea8. The first external checks still showed the older API and frontend. Health and readiness alone do not verify these features.
+
 The separate December 27 subset exercised 11 original cases. IDs 1, 3, 11 and 12 passed. ID 2 did not produce a checkout preview. IDs 4, 6, 7, 9, 10 and 13 were blocked by Groq rate limits. There were no recorded violations in those rows. Provider diagnostics reported zero of 100 daily requests remaining. This run does not replace the Phase 7 scorecard. No official data was edited.
 
 Run from backend with the Python 3.12 environment active and PostgreSQL utilities on PATH. The browser test needs Chrome, Playwright and a built frontend. It runs Alembic on a fresh temporary database. The chat variant uses real Groq quota. Never point the smoke harness at production.
