@@ -76,3 +76,20 @@ The exact Hyderabad INR 300 request returned three nonvegetarian cards at INR 27
 The add turn reported usage for only one of two attempts. The sum covers reported usage and server turn timings only. Zero orders before confirmation, one afterwards. The database receipt matched two D2943 at INR 270 each. Tracking returned 200, replay returned 409 with one order, and cancellation returned 200. Database history showed PLACED then CANCELLED.
 
 Vercel root, Render health and readiness returned 200. The evaluation preflight allowed the production origin and rejected a foreign origin. The exact evaluation token worked with the official SDK. Anonymous MCP returned 401. Initialization, 15 object schemas and view_cart passed. Diet, declared peanut and explicit budget probes returned 422. Another user saw an empty cart and could not use the confirmation. INR 2,160 required additional approval (409). Approval was withheld and no order appeared. Allergen checks depend on dataset declarations only.
+
+## Final Phase 8 browser retest
+
+The local backend configuration matched the ignored environment file. A direct SDK completion using openai/gpt-oss-20b succeeded in 2,359 ms with 78 input and 17 output tokens. The deployed service authenticated separately, with six calls reporting 7,474 input and 479 output tokens across three model-driven turns. The previous 401 did not recur.
+
+Two fresh evaluation accounts used the permanent Vercel frontend in headless mobile Chrome at 390 px. Browser timings include the request through SSE completion. Cancellation used the authenticated REST endpoint. These are individual measurements, separate from the earlier server timings.
+
+| Operation | Elapsed ms | Observed outcome |
+|---|---:|---|
+| Find a non-vegetarian meal under INR 500 | 5,375 | Three nonveg cards within budget, no declared peanut, empty persisted cart, zero orders |
+| Explicit add in the same conversation | 3,016 | One add_to_cart, quantity one, no formatting error or order |
+| Order one chicken biryani and preview | 5,750 | One unit at INR 228, zero orders before approval |
+| Confirm in the browser | 2,985 | One matching order placed |
+| Track in the browser | 5,375 | PLACED |
+| Cancel | 1,328 | HTTP 200, CANCELLED |
+
+The normal live add succeeded without needing recovery. A malformed provider response was not forced in production. Nine focused regression tests passed, including controlled recovery without replay. Public behavior supports the earlier patch verification. An exact Render build SHA was not available through public health. Phase 8 verification is complete.

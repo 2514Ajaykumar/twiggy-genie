@@ -18,7 +18,7 @@ The owner confirmed the frontend link as the permanent Vercel production domain.
 
 ## Production verification on December 27, 2026
 
-The earlier Groq 401 cleared after rotation. The [live checkout record](PHASE8.md) covers authenticated SSE, model usage, recovery and cancellation. Check SSE errors and usage even on HTTP 200. Keep JWT_SECRET stable. No further credential change is indicated by this run.
+The earlier Groq 401 cleared after rotation. The [live checkout record](PHASE8.md) covers authenticated SSE, model usage, recovery and cancellation. Check SSE errors and usage even on HTTP 200. Keep JWT_SECRET stable. A separate mobile Chrome run also confirmed production model usage and checkout after rotation. When verifying a release, check that discovery emits recommendations without cart writes, one explicit add persists exactly one unit, and no order appears before confirmation. See the [browser retest](PHASE8.md#final-phase-8-browser-retest).
 
 Health does not expose a commit. Compare Render Events with GitHub main when repository access is available. The new laptop received Repository not found from origin. Current visibility and deployed SHA remain unconfirmed.
 

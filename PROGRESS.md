@@ -225,6 +225,10 @@ Backend python -m pytest -q --tb=short --disable-warnings passed 123 tests with 
 - From frontend, npm.cmd ls --depth=0 found dependencies and extraneous Prettier. tsc.cmd --noEmit and npm.cmd run build passed (1,577 modules). npm.cmd audit reported zero vulnerabilities.
 - No application, architecture, dataset or visibility changes. Phase 9 and 10 remain outside this run.
 
+### Phase 8 final browser verification after credential rotation
+
+Local SDK authentication and live Groq SSE passed. Mobile Chrome verified three eligible nonveg cards without a cart mutation, a single explicit addition without a formatting error and a separate INR 228 order. Zero orders before approval, one after, tracking and cancellation confirmed. See [browser results](docs/PHASE8.md#final-phase-8-browser-retest). After git pull --ff-only origin main to 72a2bcd, backend python -m pytest -q tests/test_agent.py tests/test_groq.py -k "malformed or discovery_cannot or nonveg_request" passed 9 tests with 78 deselected. Phase 8 closed. This verification changed documentation only.
+
 ### December 27, 2026 - Phase 9
 
 - git credential-manager github login --browser and authenticated git fetch origin main succeeded after an initial Repository not found. Remote fbbda45 was an ancestor of local 2fe3ed0. No history rewrite or visibility change.
