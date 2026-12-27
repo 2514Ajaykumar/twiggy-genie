@@ -1,0 +1,329 @@
+.genie {
+  display: grid;
+  grid-template-columns: clamp(215px, 19vw, 290px) minmax(0, 1fr) clamp(
+      270px,
+      24vw,
+      370px
+    );
+  height: 100dvh;
+  background: #fff;
+  overflow: hidden;
+}
+.genie button,
+.genie a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+  padding: 11px 12px;
+  text-align: left;
+  font-size: 14px;
+  transition: background 0.16s;
+}
+.genie button:hover,
+.genie a:hover {
+  background: #7c3aed12;
+}
+.genie button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+.genie :focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: 2px;
+}
+.genie aside {
+  padding: 26px 20px;
+  overflow: auto;
+}
+.genie .threads {
+  display: flex;
+  flex-direction: column;
+  background: var(--midnight);
+  color: white;
+}
+.threads .story-brand {
+  padding: 4px 8px;
+}
+.threads button.new {
+  background: var(--orange);
+  color: var(--midnight);
+  font-weight: 700;
+  margin: 30px 0 16px;
+}
+.threads small {
+  color: #b9c2d4;
+  letter-spacing: 0.13em;
+  font-size: 11px;
+  margin: 34px 12px 10px;
+}
+.threads nav {
+  overflow: auto;
+  flex: 1;
+}
+.threads nav button {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  color: #d0d5dd;
+}
+.threads button[aria-current='true'],
+.threads button:hover,
+.threads a:hover {
+  background: #ffffff1c;
+  color: white;
+}
+.dialogue {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(170deg, #fff8f2, white 58%);
+}
+.dialogue header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 5%;
+  border-bottom: 1px solid #1018280c;
+}
+.dialogue header small {
+  margin-left: auto;
+  text-transform: capitalize;
+}
+.dialogue header span,
+.welcome svg,
+.by {
+  color: var(--violet);
+}
+.feed {
+  overflow: auto;
+  padding: 16px 6%;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.welcome,
+.feed article,
+.dialogue footer {
+  max-width: 760px;
+  margin: auto;
+  width: 100%;
+}
+.welcome {
+  padding: clamp(12px, 8vh, 110px) 0 30px;
+}
+.welcome h1 {
+  font-size: clamp(32px, 3.6vw, 58px);
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+  margin: 18px 0;
+}
+.welcome p,
+.dialogue small,
+.basket p,
+.basket small {
+  color: #475467;
+  line-height: 1.6;
+}
+.welcome > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 28px;
+}
+.welcome button,
+.genie button.meal {
+  padding: 16px;
+  background: white;
+  border: 1px solid #e4e7ec;
+  box-shadow: 0 4px 14px #10182805;
+}
+.genie button.meal {
+  display: grid;
+  width: 100%;
+  margin: 10px 0;
+  gap: 4px;
+}
+.feed article {
+  line-height: 1.6;
+  padding: 8px 0;
+}
+.mine {
+  white-space: pre-wrap;
+  margin-left: auto;
+  max-width: 85%;
+  width: fit-content;
+  background: var(--midnight);
+  color: white;
+  border-radius: 19px 19px 4px 19px;
+  padding: 10px 16px;
+}
+.by {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 8px;
+}
+.feed details {
+  font-size: 13px;
+  color: #475467;
+  padding: 4px 0;
+}
+.feed summary {
+  cursor: pointer;
+}
+.response {
+  white-space: pre-wrap;
+}
+.review {
+  padding: 18px;
+  background: var(--ivory);
+  border: 1px solid #ff652435;
+  border-radius: 18px;
+  margin: 15px 0;
+}
+.review button,
+.basket button.checkout {
+  background: #101828;
+  color: white;
+  justify-content: center;
+  font-weight: 600;
+  margin: 14px 0;
+  width: 100%;
+}
+.review button:hover,
+.basket button.checkout:hover {
+  background: #344054;
+}
+.dialogue footer {
+  padding: 8px 5% 18px;
+  text-align: center;
+  min-width: 0;
+}
+.dialogue footer > small {
+  font-size: 11px;
+}
+.dialogue footer [role='alert'] {
+  font-size: 13px;
+  color: #b42318;
+}
+.dialogue form {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #d0d5dd;
+  box-shadow: 0 6px 28px #1018280c;
+  border-radius: 20px;
+  margin: 8px 0;
+  background: #fff;
+}
+.dialogue form input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0 10px;
+}
+.dialogue form button {
+  background: var(--violet);
+  color: white;
+  padding: 10px;
+}
+.dialogue form button:hover {
+  background: #6529c5;
+}
+.chips {
+  display: flex;
+  overflow: auto;
+  gap: 6px;
+}
+.chips small {
+  font-size: 12px;
+  white-space: nowrap;
+  background: #f3efff;
+  color: #5925aa;
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+.basket {
+  border-left: 1px solid #eaecf0;
+  background: white;
+}
+.basket h2 {
+  font-size: 19px;
+  margin: 0 0 24px;
+}
+.basket progress {
+  width: 100%;
+  accent-color: var(--orange);
+  height: 9px;
+}
+.basket .passport {
+  margin: 24px 0;
+  line-height: 1.5;
+}
+.basket .quantity button {
+  background: var(--cloud);
+  padding: 8px 14px;
+}
+.genie .mobile,
+.genie .veil {
+  display: none;
+}
+@media (max-width: 1040px) {
+  .genie {
+    grid-template-columns: 1fr;
+  }
+  .genie aside,
+  .genie .threads {
+    display: none;
+  }
+  .genie aside.shown {
+    display: flex;
+    position: fixed;
+    z-index: 21;
+    inset: 0 auto 0 0;
+    width: min(84vw, 335px);
+  }
+  .genie aside.basket.shown {
+    display: block;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 84dvh;
+    border-radius: 22px 22px 0 0;
+  }
+  .genie button.veil {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #10182880;
+    z-index: 20;
+    border-radius: 0;
+  }
+  .genie .mobile {
+    display: flex;
+    background: var(--cloud);
+    padding: 9px;
+  }
+  .basket .mobile {
+    float: right;
+  }
+  .dialogue header {
+    padding: 10px 4%;
+    gap: 8px;
+  }
+  .welcome {
+    padding-top: 4vh;
+  }
+  .welcome button {
+    padding: 12px;
+  }
+  .dialogue footer {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}

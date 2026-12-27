@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!backend/
+!backend/requirements.txt
+!backend/app/
+!backend/app/**/*.py
+!backend/alembic/
+!backend/alembic/**/*.py
+!backend/alembic.ini
+!backend/scripts/
+!backend/scripts/serve.py
+!backend/scripts/seed.py
+!data/
+!data/raw/
+!data/raw/restaurants.json
+!data/raw/dishes.json
