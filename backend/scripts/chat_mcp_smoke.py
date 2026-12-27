@@ -53,7 +53,7 @@ async def track(order):
 
 def run():
     web.start()
-    a = web.send("Find something spicy under Rs.300 that arrives within 30 minutes. No peanuts.")
+    a = web.send("Please order something spicy under Rs.300 that arrives within 30 minutes. No peanuts.")
     assert not web.client.get("/api/orders").json()["items"]
     assert a["confirmation_required"]["preview"]["total"] <= 300
     order = web.send("Yes, place the order.")["order_placed"]["order"]

@@ -197,3 +197,11 @@ Commands ran from backend unless noted. See [reproduction](docs/PHASE7.md) for f
 ### Phase 8 GitHub checkpoint
 
 Verified origin fetch and push URLs for 2514Ajaykumar/twiggy-genie. Anonymous GitHub lookup returned 404 and authenticated fetch found the existing main README commit b791a74. Reviewed 137 upload candidates against configured secrets and credential patterns, inspected the seven image assets and checked ignored environment, dependency and build directories. Matches were examples, tests, runtime variables and a disposable local database template. Await platform authorization before recording any hosted endpoint.
+
+### Phase 8 public checks and agent fixes
+
+[Frontend](https://frontend-xi-six-ky4ixwpmb7.vercel.app) | [Backend health](https://twiggy-genie-api-j9mr.onrender.com/health) | [Readiness](https://twiggy-genie-api-j9mr.onrender.com/ready) | [Streamable HTTP MCP](https://twiggy-genie-api-j9mr.onrender.com/mcp)
+
+Public HTTPS, origin preflights, official Inspector discovery and authenticated cart passed. Chrome mobile checkout reached review in 2,109 ms, required explicit confirmation, tracked the INR 228 order and verified cancellation through REST. Reproduced an unintended add and tool formatting failure on a separate search turn. See docs/PHASE8.md for measurements and limitations.
+
+Local backend python -m pytest -q --tb=short --disable-warnings passed 123 tests with one warning. python ../evals/security_checks.py passed including real nonveg-only MCP filtering and rejection of a vegetarian add. python scripts/checkout_races.py --smoke passed the controlled-provider approval and rollback checks. No frontend changes. Confirm the Vercel production alias and redeploy Render before marking the fixes live.

@@ -3,7 +3,7 @@
 import json
 import groq
 import httpx
-from .provider import Failure, SYSTEM
+from .provider import Failure, MalformedToolCall, SYSTEM
 
 
 def encode(data):
@@ -102,6 +102,12 @@ class GroqProvider:
         except groq.RateLimitError:
             raise Failure("Groq rate limit (429). Please wait before trying again.") from None
         except groq.APIStatusError as exc:
+            if getattr(exc, "code", None) == "tool_use_failed" or (
+                isinstance(exc.body, dict) and exc.body.get("code") == "tool_use_failed"
+            ):
+                raise MalformedToolCall(
+                    "Groq could not format a tool request. Check your cart."
+                ) from None
             hint = {
                 401: "Check the server API key.",
                 403: "Check project access.",
@@ -122,7 +128,9 @@ class GroqProvider:
             ):
                 raise Failure("Groq rate limit (429). Please wait before trying again.") from None
             if code == "tool_use_failed":
-                raise Failure("Groq could not format a tool request. Check your cart.") from None
+                raise MalformedToolCall(
+                    "Groq could not format a tool request. Check your cart."
+                ) from None
             raise Failure("Groq stream interrupted. Check your cart before continuing.") from None
 
         if usage:
@@ -135,15 +143,15 @@ class GroqProvider:
             raise Failure("Groq returned an incomplete response. Check the cart before continuing.")
         if calls:
             if len(calls) != 1:
-                raise Failure("Groq returned unexpected parallel actions.")
+                raise MalformedToolCall("Groq returned unexpected parallel actions.")
             call = next(iter(calls.values()))
             fn = call["function"]
             try:
                 args = json.loads(fn["arguments"])
             except ValueError:
-                raise Failure("Invalid Groq tool arguments.") from None
+                raise MalformedToolCall("Invalid Groq tool arguments.") from None
             if not isinstance(args, dict) or not call["id"] or not fn["name"]:
-                raise Failure("Invalid Groq tool call.")
+                raise MalformedToolCall("Invalid Groq tool call.")
             self.history.append(
                 dict(role="assistant", content="".join(text) or None, tool_calls=[call])
             )

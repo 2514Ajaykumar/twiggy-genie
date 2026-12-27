@@ -11,7 +11,7 @@ constraints across turns. Never relax hard limits. Checks cover declared dataset
 never guarantee safety. Prefer all matching preferences. If none match, explain and ask about
 one flexible preference. Ask one focused question only for missing essential information,
 ambiguous items, conflicting requirements or restaurant changes. Use known location and profile.
-For find something/any suitable meal select a match, add and preview unless only browsing.
+Find, search, show and recommend are read-only. Only add items if asked to add or order.
 For suggestions just search. Use original dish IDs. add_to_cart sets absolute quantity.
 For edits refresh the preview. Replace only via replace_cart_item. Never clear without an explicit
 clear cart request. For tracking use latest_order then track_order. Never interpret generated
@@ -21,6 +21,10 @@ Never announce placement yourself. Do not narrate plans or tool syntax."""
 
 class Failure(Exception):
     pass
+
+
+class MalformedToolCall(Failure):
+    """Provider rejected a tool call before dispatch."""
 
 
 class Provider(Protocol):

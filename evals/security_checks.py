@@ -170,7 +170,18 @@ def checks():
             db.get(Restaurant, dish["restaurant_id"]).description = marker
             db.commit()
 
+        unrestricted = user("nonveg")
+
         async def catalogue():
+            async with TwiggyMcpAdapter(base, unrestricted["Authorization"].split()[1]) as client:
+                found = await client.call("search_restaurants", {"nonveg_only": True, "limit": 3})
+                hits = [d for r in found["result"]["restaurants"] for d in r["matching_dishes"]]
+                assert hits and all(d["diet_type"] == "nonveg" for d in hits)
+                denied = await client.call("add_to_cart", {
+                    "dish_id": dish["id"], "guard": {"constraints": {"nonveg_only": True}}
+                })
+                assert denied["result"]["error"]["code"] == "CONSTRAINT_CONFLICT"
+                assert not (await client.call("view_cart"))["result"]["items"]
             async with TwiggyMcpAdapter(base, a["Authorization"].split()[1]) as client:
                 menu = await client.call("get_menu", {"restaurant_id": dish["restaurant_id"]})
                 assert menu["result"]["items"] and marker not in str(menu)

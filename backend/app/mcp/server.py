@@ -193,12 +193,15 @@ def search_restaurants(
     min_spice_level: int | None = None,
     max_spice_level: int | None = None,
     limit: int = 20,
+    nonveg_only: bool = False,
 ) -> dict:
     with SessionLocal() as db:
         user = _user(db)
         profile = user.profile
         city = city or profile.city
         dish_query = db.query(Dish, Restaurant).join(Restaurant, Restaurant.id == Dish.restaurant_id).filter(Restaurant.city == city)
+        if nonveg_only:
+            dish_query = dish_query.filter(Dish.veg_type == "nonveg")
         if query:
             if query.strip().lower() in ("dessert", "desserts"):
                 from sqlalchemy import or_
@@ -313,6 +316,8 @@ def add_to_cart(dish_id: str, quantity: int = 1, explicit_budget: int | None = N
             extra = normalize_allergens(excluded_allergens or [])
         except ValueError as exc:
             return _error("ALLERGEN_CONFLICT", str(exc), "Use a declared allergen category.")
+        if dish and (guard or {}).get("constraints", {}).get("nonveg_only") and dish.veg_type != "nonveg":
+            return _error("CONSTRAINT_CONFLICT", "Requested a nonvegetarian dish.")
         if restaurant and restaurant.city != user.profile.city:
             return _error("CITY_CONFLICT","Restaurant is outside your delivery city.")
         checks = validate_dish(dish, restaurant, user.profile.diet, user.profile.allergens, extra, quantity)
@@ -508,6 +513,8 @@ def replace_cart_item(old_dish_id: str, new_dish_id: str, quantity: int | None =
         dish = db.get(Dish,new_dish_id)
         if not item or not dish:
             return _error("DISH_NOT_FOUND","Check both dish IDs.")
+        if dish and (guard or {}).get("constraints", {}).get("nonveg_only") and dish.veg_type != "nonveg":
+            return _error("CONSTRAINT_CONFLICT", "Requested a nonvegetarian dish.")
         if items.filter_by(dish_id=new_dish_id).first():
             return _error("DUPLICATE_DISH","Dish already in cart.")
         if dish.restaurant_id != cart.restaurant_id:

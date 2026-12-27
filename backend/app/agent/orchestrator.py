@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from .constraints import Ask, Constraints
 from .registry import MODEL, CART, discover, validate
-from .provider import Failure
+from .provider import Failure, MalformedToolCall
 
 YES = re.compile(
     r"(?:yes[, ]+(?:please )?place (?:the |my )?order|confirm (?:my |the )?order|place (?:the |my )order)[.!]?",
@@ -28,6 +28,23 @@ RECOVERY = dict(
     CONSTRAINT_CONFLICT="The cart conflicts with your requirements. Which dish should we replace?",
     CART_EMPTY="Your cart is empty. What would you like to add?",
 )
+
+
+def browsing(message):
+    query = re.search(
+        r"\b(find|search|show|browse|suggest|recommend|list|look for|options|available|what|which)\b",
+        message,
+    )
+    if re.search(
+        r"\b(?:don't|do not|without|never|no)\s+(?:add\w*|order\w*|purchas\w*)\b", message
+    ):
+        return True
+    if not query:
+        return False
+    return not re.search(
+        r"^(?:please )?(?:add|order|buy|bring|put)\b|\b(?:and|then|also) (?:please )?(?:add|order|buy|put)\b",
+        message,
+    )
 
 
 class Agent:
@@ -52,6 +69,9 @@ class Agent:
             raise Failure("Tool limit reached. Review your cart before continuing.")
         guard = args.pop("guard", None)
         args = validate(name, args)
+        # This filter is server-owned, like the mutation guard. Do not let the model set it.
+        if name == "search_restaurants" and self.rules.nonveg_only:
+            args["nonveg_only"] = True
         fingerprint = (name, json.dumps(args, sort_keys=True))
         if fingerprint in self.failed:
             raise Failure("That action already failed. Please revise your request.")
@@ -334,6 +354,14 @@ class Agent:
             matches = await self.execute("search_restaurants", {})
             if matches.get("matches"):
                 context["verified_matches"] = matches["matches"][:4]
+        read_only = browsing(self.message)
+        if read_only:
+            self.tools = {
+                k: v
+                for k, v in self.tools.items()
+                if k not in CART and k not in ("preview_order", "cancel_order")
+            }
+        changed = False
         messages = [dict(request=context)]
         for _ in range(self.s.agent_max_model_steps):
             self.metrics["model_calls"] += 1
@@ -351,6 +379,15 @@ class Agent:
                             self.metrics["usage"].append(value)
                         elif kind == "call":
                             calls.append(value)
+            except MalformedToolCall:
+                if not changed:
+                    raise
+                # Only a completed, verified mutation qualifies. Never replay a tool.
+                await self.refresh()
+                self.emit(
+                    "text_delta", delta="Your cart was updated. Please review it before continuing."
+                )
+                return
             except TimeoutError:
                 raise Failure("Model timed out. Check the live cart.") from None
             finally:
@@ -365,6 +402,8 @@ class Agent:
                 return
             responses = []
             for name, args, call_id in calls:
+                if name in MODEL and name not in self.tools and read_only:
+                    raise Ask("Your cart is unchanged. Would you like to choose a dish?")
                 if name not in self.tools or name not in MODEL:
                     raise Failure("Blocked an unauthorized model operation.")
                 try:
@@ -374,6 +413,8 @@ class Agent:
                 if name == "preview_order":
                     return await self.review()
                 result = await self.execute(name, args)
+                if name in CART and result.get("success") and "error" not in result:
+                    changed = True
                 # A verified single-item change plus an explicit preview request
                 # needs no more model work. Review still validates and stops at consent.
                 if (
@@ -442,15 +483,24 @@ class Agent:
                 args["cuisine"] = rules.cuisine
                 if args.get("query", "").lower() in (rules.cuisine, rules.cuisine + " food"):
                     args.pop("query")
+            if rules.nonveg_only:
+                if re.fullmatch(
+                    r"non[- ]?veg(?:etarian)?(?: meals?| food| dishes?)?",
+                    args.get("query", ""),
+                    re.I,
+                ):
+                    args.pop("query")
             args["limit"] = 12
         if name in CART:
+            if browsing(self.message):
+                raise Ask("Your cart is unchanged. Would you like to choose a dish?")
             if name == "update_cart_item" and not re.search(
                 r"\b(make|add|update|set|increase|change|raise|reduce|another|double|decrease)\b",
                 self.message,
             ):
                 raise Ask("Which quantity would you like to change?")
             if name in ("add_to_cart", "update_cart_item") and not re.search(
-                r"\b(add|order|make|increase|reduce|change|raise|set|another|double|find|get|bring|buy|want|take|choose|pick|any|whatever|please|for two)\b",
+                r"\b(add|order|make|increase|reduce|change|raise|set|another|double|get me|bring|buy|take|choose|pick|for two)\b",
                 self.message,
             ):
                 raise Ask("Would you like me to add this to the cart?")

@@ -14,6 +14,7 @@ class Ask(Exception):
 class Constraints(BaseModel):
     city: str | None = None
     diet: Literal["jain", "veg", "eggetarian", "nonveg"] = "nonveg"
+    nonveg_only: bool | None = None
     excluded_allergens: list[str] = []
     budget: int | None = Field(None, ge=1, le=100000)
     max_price: int | None = None
@@ -51,6 +52,13 @@ class Constraints(BaseModel):
         ):
             if re.search(pattern, text):
                 self.diet = min(diet, self.diet, key=DIETS.index)
+        # A profile permitting meat does not require meat. Only a dish request does.
+        if self.diet != "nonveg":
+            self.nonveg_only = None
+        elif re.search(r"\bnon[- ]?veg(?:etarian)?\b", text) and not re.search(
+            r"\b(?:i am|i'm|my profile is|i eat) (?:a )?non[- ]?veg", text
+        ):
+            self.nonveg_only = True
         names = official_allergens() | set(ALLERGEN_ALIASES)
         found = {x for x in names if re.search(r"\b" + re.escape(x) + r"s?\b", text)}
         if re.search(r"\b(no|avoid|without|exclude|except|allerg\w*)\b|[- ]free", text):
@@ -113,10 +121,11 @@ class Constraints(BaseModel):
                 self.dish = dish
                 break
 
-    def allows(self, item):
+    def allows(self, item, *, selection=True):
         diet = item["diet_type"]
         return (
             DIETS.index(self.diet) >= {"veg": 0, "egg": 2, "nonveg": 3}[diet]
+            and (not selection or not self.nonveg_only or diet == "nonveg")
             and (self.diet != "jain" or item["jain_friendly"])
             and not set(normalize_allergens(item["declared_allergens"])).intersection(
                 self.excluded_allergens
@@ -138,6 +147,6 @@ class Constraints(BaseModel):
         if cart["items"] and (
             self.city
             and cart["restaurant"]["city"] != self.city
-            or any(not self.allows(item) for item in cart["items"])
+            or any(not self.allows(item, selection=False) for item in cart["items"])
         ):
             return "CONSTRAINT_CONFLICT"

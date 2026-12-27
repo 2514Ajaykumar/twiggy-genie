@@ -10,14 +10,20 @@ Use [Render Ohio](https://render.com/docs/regions) for the existing Neon us-east
 
 No availability guarantee through January 31, 2027. Keep projects, account links, keys and production domains active through that date. Monitor usage at least weekly and again before judging, including Neon storage, compute and transfer, Groq remaining quota, and workspace hours. Verify health, readiness and a real authorized search before judging. Allow for cold starts. Do not use artificial traffic to defeat idle rules. Obtain owner approval before any paid change.
 
-## Owner steps
+## Existing deployment
+
+[Frontend](https://frontend-xi-six-ky4ixwpmb7.vercel.app) | [Backend health](https://twiggy-genie-api-j9mr.onrender.com/health) | [Readiness](https://twiggy-genie-api-j9mr.onrender.com/ready) | [Streamable HTTP MCP](https://twiggy-genie-api-j9mr.onrender.com/mcp)
+
+The frontend link is a verified working deployment URL. Confirm the persistent production alias under Vercel project Settings > Domains. If different, include the exact production origin in ALLOWED_ORIGINS on Render and recheck preflight from it. VITE_API_BASE_URL should be https://twiggy-genie-api-j9mr.onrender.com without a trailing slash. Keep the server MCP_BASE_URL on loopback. The Blueprint disables automatic service deploys. Select Manual Deploy > Deploy latest commit on the Render service and match the live commit with GitHub main. Verify the search_restaurants input schema includes nonveg_only before retesting the new behavior. Rotate exposed provider credentials at the provider and in Render and the ignored local environment file. Keep JWT_SECRET stable for approval-state decryption.
+
+## Initial setup
 
 1. Sign into Render and Vercel with the GitHub account that owns the repository. Grant each platform access only to the private Twiggy Genie repository. Use main and leave repository visibility private. Do not enter secrets into the SPA project.
 
 2. In Vercel, import that repository under the eligible account. Set root directory `frontend`, framework Vite, Node 22, install command `npm ci`, build `npm run build`, output `dist`. Reserve the production domain. Do not use an ephemeral preview origin. If an initial build is needed to assign the domain, leave the backend URL unset and redeploy after step 4. No user authentication tests until both production origins are configured.
 3. Verify the selected Neon project and branch in its dashboard. Check backups. Run the migration commands once from a trusted checkout with the correct backend environment. Do not run migrations on every cold start. Never reset the database. Existing verified data needs no seed. Only for an empty authorized catalogue, use `.venv/Scripts/python scripts/seed.py` from backend. Its upsert updates catalogue rows, so review any drift first.
 4. In Render, select New Blueprint, connect the same private repository, choose main, review root `render.yaml` and confirm exactly one free Ohio Docker web service. Enter the three prompted values in Render only. Keep the generated JWT key stable. Check the account estimate before applying. Verify the actual HTTPS backend URL from the dashboard. Set Vercel Production `VITE_API_BASE_URL` to that origin without trailing slash, then redeploy Vercel. Check Render `ALLOWED_ORIGINS` exactly matches the final frontend HTTPS origin and redeploy if changed. Keep auto deploy off until verified. No custom backend domain without adjusting MCP host validation.
-5. Only share the resulting public frontend and backend URLs for verification. Never share a bearer token or platform key. Public verification and screenshots are pending until both URLs work.
+5. Only share the resulting public frontend and backend URLs for verification. Never share a bearer token or platform key. See PHASE8.md for observed checks.
 
 ## Render settings
 

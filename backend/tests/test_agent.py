@@ -508,3 +508,64 @@ def test_production_requires_secret_and_no_traceback():
             database_url="postgresql://localhost/demo",
             jwt_secret="",
         ).validate_runtime()
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Find something spicy under Rs.300",
+        "Please find any dish for two",
+        "Show me what to order",
+        "Search for biryani",
+        "Suggest a meal without ordering",
+    ],
+)
+def test_discovery_cannot_mutate_cart(message):
+    a, t, _ = setup(("search_restaurants", {}), ("add_to_cart", {"dish_id": "D1"}))
+    t.answers["search_restaurants"] = {
+        "restaurants": [{"restaurant_name": "Demo", "matching_dishes": [DISH]}]
+    }
+    with pytest.raises(Ask):
+        run(a, t, message)
+    assert [n for n, _ in t.calls] == ["view_cart", "search_restaurants"]
+    assert "add_to_cart" not in a.tools and "preview_order" not in a.tools
+
+
+def test_search_with_explicit_add():
+    a, t, _ = setup(("add_to_cart", {"dish_id": "D1"}))
+    run(a, t, "Find and add a meal")
+    assert [n for n, _ in t.calls].count("add_to_cart") == 1
+
+
+def test_malformed_continuation_after_add_only_reads():
+    from app.agent.provider import MalformedToolCall
+
+    a, t, events = setup()
+
+    async def broken(messages, tools):
+        if len(messages) == 1:
+            yield "call", ("add_to_cart", {"dish_id": "D1"}, None)
+        else:
+            raise MalformedToolCall("format error")
+
+    a.provider.stream = broken
+    t.answers["add_to_cart"] = dict(CART, safety_passport={})
+    run(a, t, "Add paneer")
+    assert [n for n, _ in t.calls] == ["view_cart", "add_to_cart", "view_cart"]
+    assert events[-1][0] == "text_delta" and not a.pending
+
+
+def test_nonveg_request_filters_before_limit_and_after_menu():
+    a, t, events = setup(("search_restaurants", {"query": "non-veg"}))
+    a.profile = {**PROFILE, "diet": "nonveg"}
+    meat = dict(DISH, dish_id="D3", name="Chicken", diet_type="nonveg")
+    veg = dict(DISH, name="Millet Khichdi")
+    t.answers["search_restaurants"] = {
+        "restaurants": [dict(restaurant_name="Demo", matching_dishes=[veg, meat])]
+    }
+    run(a, t, "Find a non-vegetarian meal")
+    assert t.calls[-1][1]["nonveg_only"] and "query" not in t.calls[-1][1]
+    assert [i["dish_id"] for k, e in events if k == "recommendations" for i in e["items"]] == ["D3"]
+    assert Constraints().effective(a.profile).allows(veg)
+    assert a.rules.violation(CART) is None
+    assert not a.rules.allows(dict(meat, declared_allergens=["peanut"]))

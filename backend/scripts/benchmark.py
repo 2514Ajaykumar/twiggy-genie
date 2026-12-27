@@ -175,7 +175,7 @@ if __name__ == "__main__":
             prefix = "cold" if not i else "warm" + str(i)
             a = measure(
                 prefix + " preview",
-                "Find something spicy under Rs.300 that arrives within 30 minutes. No peanuts.",
+                "Please order something spicy under Rs.300 that arrives within 30 minutes. No peanuts.",
                 0,
             )
             assert a["confirmation_required"]["preview"]["total"] <= 300

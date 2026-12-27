@@ -1,6 +1,6 @@
 # Phase 8 release record
 
-Public deployment is pending owner access. No verified public URLs, deployed browser screenshots, production ordering results or cold/warm benchmarks exist. The owner subsequently created the private GitHub repository. No paid plan or deployment was provisioned. See [release instructions](DEPLOYMENT.md).
+The initial local checkpoint preceded deployment. See the public checks below for current evidence. The owner subsequently created the private GitHub repository. The owner subsequently deployed the services. See [release instructions](DEPLOYMENT.md).
 
 ## Evidence
 
@@ -27,3 +27,15 @@ $env:PYTHONPATH='.venv/audit-tools'
 .venv/Scripts/python -m pip_audit -r .venv/all-pins.txt --no-deps --disable-pip --progress-spinner off
 .venv/Scripts/python -m pip_audit -r .venv/image-pins.txt --no-deps --disable-pip --progress-spinner off
 ```
+
+## Public verification before the agent patch
+
+[Frontend](https://frontend-xi-six-ky4ixwpmb7.vercel.app) | [Backend health](https://twiggy-genie-api-j9mr.onrender.com/health) | [Readiness](https://twiggy-genie-api-j9mr.onrender.com/ready) | [Streamable HTTP MCP](https://twiggy-genie-api-j9mr.onrender.com/mcp)
+
+HTTPS returned 200 for the landing page, /app refresh, /health and /ready. Health measured 812 ms then 406 ms and readiness 938 ms. These are individual client timings, not a cold-start benchmark. The eval-token preflight allowed the exact supplied Vercel origin and rejected a foreign origin. The official Hyderabad token request succeeded in 1,734 ms. Anonymous /mcp returned 401. Inspector CLI rejected anonymous access, discovered 15 object schemas and read an authenticated cart. No public account credentials or tokens were retained in the repository.
+
+Headless mobile Chrome loaded the SPA at 390 px and 360 px without horizontal document overflow. The history drawer opened. A fresh evaluation account ordered one chicken biryani through the deployed UI. Streaming responses used text/event-stream. Two Groq openai/gpt-oss-20b calls and four MCP operations reached review in 2,109 ms. No order existed before pressing Confirm. The INR 228 order reached PLACED in 922 ms, tracking took 718 ms and the authenticated REST cancellation returned 200 in 343 ms with status CANCELLED. These single observations include network overhead.
+
+A separate search-only request for a nonvegetarian meal produced three nonveg cards, one unintended cart item and a malformed tool error in 3,406 ms. No order was placed. The reported vegetarian card did not recur in this sample. The local regression uses a deliberately mixed menu.
+
+The fix restricts discovery turns to read-only tools, filters explicit nonvegetarian selections before result limits and checks cards and mutation targets independently of profile permissions. A malformed Groq continuation after a verified cart change refreshes the live cart and stops without retrying any write or granting approval. These are local fixes until the linked Render service deploys the new commit. Repeat both browser turns on new accounts after release. Verify search leaves an empty cart and no error, all cards are nonveg, and add, review, explicit confirmation, tracking and cancellation still work.
