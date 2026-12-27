@@ -4,7 +4,7 @@
 
 ## Decision and access gate
 
-Use an owner-controlled **private** GitHub repository. Never give a secret to chat or commit a local environment file. Public web services and repository visibility are independent. The private repository is [2514Ajaykumar/twiggy-genie](https://github.com/2514Ajaykumar/twiggy-genie) on main. Its existing README commit is preserved. Check the event's creation window and visibility rules with the organizer before publication. Git dates cannot establish platform repository creation time.
+Use an owner-controlled **private** GitHub repository. Never give a secret to chat or commit a local environment file. Public web services and repository visibility are independent. The repository, last reported private, is [2514Ajaykumar/twiggy-genie](https://github.com/2514Ajaykumar/twiggy-genie) on main. Its existing README commit is preserved. Check the event's creation window and visibility rules with the organizer before publication. Git dates cannot establish platform repository creation time.
 
 Use [Render Ohio](https://render.com/docs/regions) for the existing Neon us-east-2 project and [Vercel Vite](https://vercel.com/docs/frameworks/frontend/vite) for the SPA. Do not authorize paid resources. [Render Free](https://render.com/docs/free) shares 750 hours per workspace/calendar month, sleeps after 15 idle minutes, has cold starts and bandwidth/build quotas, and may suspend for excessive external traffic. Never create a temporary Render database. [Vercel Hobby](https://vercel.com/docs/plans/hobby) is subject to personal/noncommercial eligibility and usage limits. Confirm eligibility before using it for this event. [Neon](https://neon.com/pricing) and [Groq](https://console.groq.com/docs/rate-limits) have independent project or organization limits. Check actual plans and billing caps in their dashboards. Existing account charges are unknown.
 
@@ -16,11 +16,13 @@ No availability guarantee through January 31, 2027. Keep projects, account links
 
 The owner confirmed the frontend link as the permanent Vercel production domain. Set ALLOWED_ORIGINS to https://frontend-xi-six-ky4ixwpmb7.vercel.app without a trailing slash. Both chat and evaluation preflights returned the exact origin. VITE_API_BASE_URL should be https://twiggy-genie-api-j9mr.onrender.com without a trailing slash. Keep the server MCP_BASE_URL on loopback. The Blueprint disables automatic service deploys. Select Manual Deploy > Deploy latest commit on the Render service and match the live commit with GitHub main. Verify the search_restaurants input schema includes nonveg_only before retesting the new behavior. Rotate exposed provider credentials at the provider and in Render and the ignored local environment file. Keep JWT_SECRET stable for approval-state decryption.
 
-## Current release gate
+## Production verification on December 27, 2026
 
-The public SDK exposes the nonveg_only filter introduced in 082e53d. The health endpoint does not identify the commit. Check the live deployment in Render Events against the GitHub SHA. The latest production browser retest received Groq HTTP 401 on search and ordering even though the public API and MCP were healthy. An SSE status of 200 alone does not establish provider success.
+The earlier Groq 401 cleared after rotation. The [live checkout record](PHASE8.md) covers authenticated SSE, model usage, recovery and cancellation. Check SSE errors and usage even on HTTP 200. Keep JWT_SECRET stable. No further credential change is indicated by this run.
 
-In Render, select twiggy-genie-api, open Environment and replace GROQ_API_KEY with an active key for the correct Groq project. Use the raw secret value without quotes, whitespace or a Bearer prefix. Save and deploy. Check the service reaches Live. Never commit a secret. Verify a new Genie conversation returns real model usage and eligible cards without a cart mutation. Then explicitly add one item, check the single persisted quantity, review, confirm, track and cancel a simulated order. Keep JWT_SECRET unchanged.
+Health does not expose a commit. Compare Render Events with GitHub main when repository access is available. The new laptop received Repository not found from origin. Current visibility and deployed SHA remain unconfirmed.
+
+For local checks on this laptop use backend/.venv/check/Scripts/python.exe. The copied parent environment points to the former laptop. Put PostgreSQL 19 bin on PATH for disposable clusters. For Inspector, prepend backend/.venv/node22/node_modules/node/bin to PATH for that process. Node 24.14.0 crashed during Inspector calls. Node 22.24.0 passed the same suite.
 
 ## Initial setup
 

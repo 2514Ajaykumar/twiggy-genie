@@ -186,7 +186,7 @@ Commands ran from backend unless noted. See [reproduction](docs/PHASE7.md) for f
 - No deployment, public endpoint verification or frontend changes.
 
 
-## Phase 8 - local hardening verified, public deployment pending
+## Phase 8 - production hardening and deployment
 
 - `python -m pip check` passed. Python advisory remediation reduced 64 rows (41 package/ID pairs) to zero. Separate Docker audit caught base pip 25.0.1. Rebuilt with pip 26.2. Full pip-audit checks passed for 78 local and 69 image packages.
 - Controlled Alembic upgrade to head aa5010000002 was a no-op on Neon. Exact ID sets, 120 restaurants, 3,000 dishes and zero orphans. Double seed on isolated PostgreSQL passed. Official inventory recheck found zero eligible matches for each of 5, 15, 20, 29 and 34.
@@ -211,3 +211,12 @@ Local backend python -m pytest -q --tb=short --disable-warnings passed 123 tests
 Confirmed permanent Vercel origin and passing Render preflights. The public schema includes nonveg_only. Exact Render SHA unavailable through public health. Official SDK and Inspector passed discovery and authenticated cart checks. Explicit search returned 20 nonveg dishes with no declared peanut and no cart change. Diet, allergen, budget, owner isolation and both extra approvals passed on temporary accounts. Mobile exact-dish checkout placed and cancelled an INR 343 simulated order after explicit confirmation.
 
 Backend python -m pytest -q --tb=short --disable-warnings passed 123 tests with one warning. Public browser search and ordering returned Groq 401 inside SSE with no reported usage. Successful live model generation, natural-language regression checks and post-mutation recovery remain unverified. See docs/PHASE8.md and docs/DEPLOYMENT.md. No Phase 9 work.
+
+### December 27, 2026 - Phase 8 live AI verification
+
+- git status -sb, git remote -v and git log -4 --oneline showed clean main at fbbda45 following 082e53d. git ls-remote origin refs/heads/main returned Repository not found. Remote state remains unknown.
+- From backend, uv venv --python 3.12 .venv/check and uv pip install --python .venv/check/Scripts/python.exe -r requirements.txt installed Python 3.12.16 and 70 packages. uv pip check passed. Commands below use that interpreter. Local JWT_SECRET was unset in development and was left unchanged. SQLAlchemy select(1) returned 1.
+- python scripts/provider_diagnostic.py passed streamed text, function and continuation with 459, 514 and 532 tokens respectively. Temporary HTTPX and MCP SDK probes (.venv/live.py, flow.py, safety.py and recovery.py) passed live discovery, single add recovery, budget rejection, checkout and safety checks. See [measurements](docs/PHASE8.md). Tracking returned 200. The probe initially read status at the wrong nesting level. A follow-up database query verified PLACED then CANCELLED.
+- python -m pytest -q --tb=short --disable-warnings passed 123 with one warning. Disposable PostgreSQL required access outside the restricted temp directory. python scripts/checkout_races.py --smoke passed MCP, rollback, substitution and duplicate checks. python ../evals/security_checks.py hit Inspector process exit 3221226505 twice under Node 24.14.0 and passed under isolated Node 22.24.0 with PostgreSQL 19.
+- From frontend, npm.cmd ls --depth=0 found dependencies and extraneous Prettier. tsc.cmd --noEmit and npm.cmd run build passed (1,577 modules). npm.cmd audit reported zero vulnerabilities.
+- No application, architecture, dataset or visibility changes. Phase 9 and 10 remain outside this run.

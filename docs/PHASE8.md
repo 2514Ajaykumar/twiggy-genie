@@ -55,3 +55,24 @@ The owner confirmed the permanent Vercel domain. HTTPS health and readiness retu
 | Safety | HTTP 422 for diet, declared peanut and explicit budget violations. A second account could not see the cart or use the confirmation. An INR 5,145 simulated preview required default-budget and high-value approvals. The second approval was withheld and the cart cleared with zero orders. |
 
 Two client samples measured MCP initialization at 843 and 1,125 ms and search at 356 and 409 ms. These are individual observations, not percentiles. Use the deployment guide to resolve provider authentication before live AI sign-off.
+
+## December 27, 2026 after credential rotation
+
+The Render API passed real Groq streaming through authenticated chat. This supersedes the earlier 401. The local diagnostic also passed text, function calling and continuation. The production probes used HTTP and SSE directly. The browser was not retested.
+
+The exact Hyderabad INR 300 request returned three nonvegetarian cards at INR 270 with no declared peanut and an empty cart (1,800 ms, two model calls, two MCP calls, 2,316 tokens). A repeat added D2943 once. Changing quantity to two triggered clarification and retained one at INR 270. A separate replay of the scenario matched the malformed continuation recovery message and the sequence view_cart, add_to_cart, view_cart. Only one unit persisted.
+
+### Fresh INR 800 checkout on openai/gpt-oss-20b
+
+| Turn | Server ms | Model calls | MCP calls | Reported tokens |
+|---|---:|---:|---:|---:|
+| Discover | 1201 | 2 | 2 | 2286 |
+| Add | 997 | 2 | 3 | 1422 |
+| Set quantity to two | 388 | 0 | 2 | 0 |
+| Review | 374 | 0 | 2 | 0 |
+| Explicit confirmation | 355 | 0 | 1 | 0 |
+| Total | 3315 | 4 | 10 | 3708 |
+
+The add turn reported usage for only one of two attempts. The sum covers reported usage and server turn timings only. Zero orders before confirmation, one afterwards. The database receipt matched two D2943 at INR 270 each. Tracking returned 200, replay returned 409 with one order, and cancellation returned 200. Database history showed PLACED then CANCELLED.
+
+Vercel root, Render health and readiness returned 200. The evaluation preflight allowed the production origin and rejected a foreign origin. The exact evaluation token worked with the official SDK. Anonymous MCP returned 401. Initialization, 15 object schemas and view_cart passed. Diet, declared peanut and explicit budget probes returned 422. Another user saw an empty cart and could not use the confirmation. INR 2,160 required additional approval (409). Approval was withheld and no order appeared. Allergen checks depend on dataset declarations only.
