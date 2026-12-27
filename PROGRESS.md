@@ -2,6 +2,10 @@
 
 ## Current Phase
 
+Phase 9 local implementation and release checks. See the [verification record](docs/PHASE9.md) and the latest entry below.
+
+## Historical provider handoff
+
 Phase 5.2 integrates Groq after the Phase 6 UI handoff. No frontend source was changed. Gemini remains explicitly selectable. No automatic provider fallback is configured.
 
 ### Phase 5.2 verification
@@ -220,3 +224,12 @@ Backend python -m pytest -q --tb=short --disable-warnings passed 123 tests with 
 - python -m pytest -q --tb=short --disable-warnings passed 123 with one warning. Disposable PostgreSQL required access outside the restricted temp directory. python scripts/checkout_races.py --smoke passed MCP, rollback, substitution and duplicate checks. python ../evals/security_checks.py hit Inspector process exit 3221226505 twice under Node 24.14.0 and passed under isolated Node 22.24.0 with PostgreSQL 19.
 - From frontend, npm.cmd ls --depth=0 found dependencies and extraneous Prettier. tsc.cmd --noEmit and npm.cmd run build passed (1,577 modules). npm.cmd audit reported zero vulnerabilities.
 - No application, architecture, dataset or visibility changes. Phase 9 and 10 remain outside this run.
+
+### December 27, 2026 - Phase 9
+
+- git credential-manager github login --browser and authenticated git fetch origin main succeeded after an initial Repository not found. Remote fbbda45 was an ancestor of local 2fe3ed0. No history rewrite or visibility change.
+- Implemented delivered-order ranking, reset, time-based menu suggestions, mixed-language filters, speech UI and authenticated SSE tracking. No group ordering. Corrected a pre-existing migration that attempted to index carts before creating the table on a fresh database.
+- From backend with Python 3.12 and PostgreSQL 19 utilities, python -m pytest -q --tb=short --disable-warnings passed 135 tests with one warning. python scripts/checkout_races.py passed five races and rollback scenarios. python ../evals/security_checks.py passed with Node 22 Inspector. python scripts/checkout_races.py --smoke passed all controlled MCP checks.
+- From frontend, tsc.cmd --noEmit and npm.cmd run build passed with 1,578 modules. npm.cmd audit reported zero findings. python scripts/phase9_smoke.py --browser passed fresh Alembic upgrade, seeded Chrome desktop and mobile viewport, cancellation, ownership, live refresh, delivered-order recall, updated budget, reset and controlled speech checks. The first browser run exposed a hidden-button test selector and stale sidebar status. Both were corrected.
+- python .venv/eval9.py ran the existing evaluation harness on 11 selected cases with separate local results. Four passed, one failed and six hit Groq rate limits. No violations recorded. See docs/PHASE9.md for IDs. Historical artifacts unchanged.
+- python -m alembic current and heads showed aa5010000002 and aa5010000003. A custom connection timeout probe failed. Standard settings verified Neon and the 120/3000 catalogue. Alembic command.upgrade to aa5010000003 succeeded. Follow-up SQLAlchemy inspection confirmed the revision and nullable user_profiles.memory_since column. No production seed. Vercel CLI reported logged out. Render has automatic deployment disabled.

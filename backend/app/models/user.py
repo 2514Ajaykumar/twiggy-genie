@@ -30,6 +30,7 @@ class User(Base):
 
 class UserProfile(Base):
     __tablename__ = "user_profiles"
+    memory_since: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[uuid.UUID] = mapped_column(

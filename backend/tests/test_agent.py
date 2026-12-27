@@ -154,6 +154,10 @@ def test_constraints():
     "message",
     [
         "Maybe",
+        "Haan",
+        "Haan, order kar do.",
+        "हाँ, ऑर्डर कर दो",
+        "theek hai",
         "Don't order yet",
         "Yes",
         "Yes, but make it two",
@@ -180,6 +184,26 @@ def test_preview_confirmation_replay_and_secrets():
     with pytest.raises(Ask):
         run(a, t, "Confirm order")
     assert sum(n == "place_order" for n, _ in t.calls) == 1
+
+
+def test_hinglish_discovery_and_alternative_are_read_only():
+    a, t, e = setup()
+    t.cart = dict(CART, items=[], total=0)
+    t.answers["search_restaurants"] = dict(success=True, restaurants=[
+        dict(restaurant_name="Test", matching_dishes=[
+            DISH, dict(DISH, dish_id="D2", name="Rice", spice_level=1),
+            dict(DISH, dish_id="D3", declared_allergens=["peanut"]),
+        ])
+    ])
+    run(a, t, "300 rupaye ke andar kuch spicy veg suggest karo.")
+    assert a.rules.budget == 300 and a.rules.min_spice_level == 3
+    run(a, t, "Peanuts nahi chahiye.")
+    assert a.state.excluded_allergens == ["peanut"]
+    run(a, t, "Paneer ki jagah kuch kam spicy batao.")
+    assert a.rules.max_spice_level == 2 and a.rules.dish is None
+    assert [[i["dish_id"] for i in data["items"]] for kind, data in e
+            if kind == "recommendations"] == [["D1"], ["D2"]]
+    assert all(name in ("view_cart", "search_restaurants") for name, _ in t.calls)
 
 
 @pytest.mark.parametrize("field", ["profile_version", "cart_version", "expires_at", "cart_id"])

@@ -6,6 +6,7 @@ from uuid import uuid4
 from datetime import datetime, timezone
 
 from .constraints import Ask, Constraints
+from .hinglish import normalize
 from .registry import MODEL, CART, discover, validate
 from .provider import Failure, MalformedToolCall
 
@@ -48,7 +49,8 @@ def browsing(message):
 
 
 class Agent:
-    def __init__(self, settings, provider, profile, state, pending, emit, checkpoint):
+    def __init__(self, settings, provider, profile, state, pending, emit, checkpoint, usual=None):
+        self.usual = usual
         self.s, self.provider, self.profile = settings, provider, profile
         self.state = Constraints.model_validate(state)
         self.pending, self.emit, self.checkpoint = pending, emit, checkpoint
@@ -230,6 +232,8 @@ class Agent:
             return await self.confirm()
         self.pending = None
         await self.refresh()
+        original = message
+        message = normalize(message, self.cart["items"])
         if message.lower() in ("maybe", "yes", "no", "don't order yet", "not yet"):
             raise Ask("No order submitted. Would you like a fresh preview?")
         previous_budget = self.cart.get("ordering_constraints", {}).get("request_budget")
@@ -237,6 +241,8 @@ class Agent:
             self.state.budget = min(previous_budget, self.state.budget or previous_budget)
         proposed = self.state.model_copy(deep=True)
         proposed.read(message)
+        if message.startswith("suggest mild alternatives without "):
+            proposed.dish = None
         self.state = proposed
         self.rules = self.state.effective(self.profile)
         self.emit("constraints_updated", constraints=self.rules.model_dump(exclude_none=True))
@@ -271,6 +277,17 @@ class Agent:
                 "I keep dietary checks and confirmation in place. What would you like to find?"
             )
         self.message = message.lower()
+        if self.usual and re.fullmatch(r"(?:(?:show|suggest|order)(?: me)? )?my usual[.?!]?", self.message):
+            items = await self.usual(self.rules)
+            if not items:
+                raise Ask("No past dishes match your current preferences. What sounds good?")
+            self.emit("text_delta", delta="From your delivered orders. Choose a dish to review it.")
+            self.emit("recommendations", items=[
+                dict(dish_id=i["id"], name=i["name"], price=i["price"], restaurant=i["restaurant"],
+                     estimated_delivery_minutes=i["eta"], spice_level=i["spice"],
+                     declared_allergens=i["declared_allergens"]) for i in items
+            ])
+            return
         if match := re.fullmatch(r"add dish ([a-z0-9_-]{1,16}) and preview", message, re.I):
             dish_id = match[1]
             quantity = next(
@@ -325,6 +342,15 @@ class Agent:
             return
         if re.fullmatch(r"(?:review|preview)(?: my| the)? (?:order|cart)", self.message):
             return await self.review()
+        if message != original and re.fullmatch(r"avoid (?:peanuts?|eggs?|dairy|gluten|soy|shellfish|tree nuts?)", message):
+            self.emit("text_delta", delta="I'll exclude those declared allergens. Your cart is unchanged.")
+            return
+        if message.startswith("suggest mild alternatives without "):
+            result = await self.execute("search_restaurants", {})
+            if not result.get("matches"):
+                raise Ask("No matching mild dishes. Would you like to change your filters?")
+            self.emit("text_delta", delta="Here are milder options. Your cart is unchanged.")
+            return
         context = dict(
             profile=self.profile,
             cart=self.cart,
@@ -355,6 +381,14 @@ class Agent:
             if matches.get("matches"):
                 context["verified_matches"] = matches["matches"][:4]
         read_only = browsing(self.message)
+        if read_only and message != original and re.search(r"rupay|रुप", original, re.I):
+            # Ground a mixed-language budget search before asking for a short summary.
+            result = await self.execute("search_restaurants", {})
+            if not result.get("matches"):
+                raise Ask("No matches within those limits. Which preference should I change?")
+            context["verified_matches"] = result["matches"][:3]
+            context["request"] = original
+            self.tools = {}
         if read_only:
             self.tools = {
                 k: v

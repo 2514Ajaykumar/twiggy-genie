@@ -2,6 +2,12 @@
 
 **Intelligence in Every Order.**
 
+## Phase 9 features
+
+Genie suggests dishes by local time and delivered-order history. Try “Show me my usual” or “300 rupaye ke andar kuch spicy veg suggest karo.” Dictation creates an editable draft on supported browsers. Review and explicitly confirm checkout before following delivery updates inside the conversation. Clear memory from the delivered-order summary on the empty welcome screen.
+
+See the [Phase 9 guide](docs/PHASE9.md) for screenshots, release prerequisites, verification limits and walkthrough questions. Upgrade the database to aa5010000003 before running this backend. Recommendations use declared dataset allergens only.
+
 Twiggy Genie is a production-oriented, natural-language food-ordering platform for six Indian cities. It combines FastAPI commerce services, an official Python MCP server, a Groq agent with optional Gemini support, and a React/Vite interface.
 
 ## Phase 5.2 model configuration

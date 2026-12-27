@@ -9,7 +9,8 @@ from starlette.responses import JSONResponse
 
 class PublicLimits:
     # Rolling minute quota, simultaneous requests (including streaming).
-    limits = {"auth": (120, 4), "chat": (60, 4), "mcp": (900, 10), "api": (600, 8)}
+    limits = {"auth": (120, 4), "chat": (60, 4), "mcp": (900, 10), "api": (600, 8),
+              "tracking": (120, 8)}
     max_bytes = 64 * 1024
 
     def __init__(self, app, origins):
@@ -35,6 +36,8 @@ class PublicLimits:
             return await reject(403)
         if path.startswith("/mcp"):
             group = "mcp"
+        elif path.startswith("/api/orders/") and path.endswith("/events"):
+            group = "tracking"
         elif path.startswith(("/api/auth", "/api/eval")):
             group = "auth"
         elif path.startswith("/api/chat/") and scope["method"] == "POST" and path.endswith(("/messages", "/confirm")):

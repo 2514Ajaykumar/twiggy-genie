@@ -13,6 +13,7 @@ import {
 import { apiRequest, API_BASE_URL } from './api'
 import { useAuth } from './auth'
 import './genie.css'
+import { Suggestions, Timeline, Voice } from './Personal'
 
 const root = '/api/chat/conversations'
 const starters = [
@@ -37,6 +38,9 @@ export default function Genie() {
   const [name, setName] = useState('')
   const [cart, setCart] = useState<any>()
   const [orders, setOrders] = useState<any[]>([])
+  function updateOrder(id: string, status: string) {
+    setOrders(prev => prev.map(order => order.id === id ? {...order, status} : order))
+  }
   const [rules, setRules] = useState<Record<string, unknown>>({})
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
@@ -260,6 +264,9 @@ export default function Genie() {
                 Tell me what you’re craving, how much to spend or when you’d
                 like it delivered.
               </p>
+              {!active && !cart?.items?.length && (
+                <Suggestions token={token!} disabled={busy} choose={send} />
+              )}
               <div>
                 {[
                   ...starters,
@@ -390,10 +397,12 @@ export default function Genie() {
                     return (
                       <section className="review" key={i}>
                         <strong>
-                          {e.order.status || 'Order verified'} · ₹
+                          Order · ₹
                           {e.order.total ?? '-'}
                         </strong>
                         <p>{e.order.order_id}</p>
+                        <Timeline token={token!} id={e.order.order_id || e.order.id}
+                          initial={e.order.status} update={updateOrder} />
                         <button
                           disabled={busy}
                           onClick={() =>
@@ -432,6 +441,8 @@ export default function Genie() {
                 </small>
               ))}
           </div>
+          <Voice key={active?.id} edit={setInput} busy={busy}
+            answer={turns.at(-1)?.events.filter(e=>e.type==='text_delta').map(e=>e.delta).join('') || ''} />
           <form
             onSubmit={(e) => {
               e.preventDefault()

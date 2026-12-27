@@ -7,6 +7,7 @@ from app.api.profile import router as profile_router
 from app.api.catalog import router as catalog_router
 from app.api.cart import router as cart_router
 from app.api.orders import router as orders_router
+from app.api.personal import router as personal_router
 from app.api.checkout import router as checkout_router
 from contextlib import asynccontextmanager
 from app.mcp.server import mcp
@@ -54,6 +55,7 @@ app.include_router(eval_router, prefix="/api/eval", tags=["evaluation"])
 app.include_router(catalog_router, prefix="/api", tags=["catalog"])
 app.include_router(cart_router, prefix="/api/cart", tags=["cart"])
 app.include_router(orders_router, prefix="/api", tags=["orders"])
+app.include_router(personal_router, prefix="/api", tags=["personal"])
 app.include_router(checkout_router, prefix="/api", tags=["checkout"])
 @app.get("/health")
 async def health() -> dict[str, str]:

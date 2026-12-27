@@ -1,3 +1,20 @@
+.genie .picks { margin: 22px 0; display: grid; gap: 6px; }
+.picks summary, .tracking summary { cursor:pointer; font-size:14px; padding:8px 0; }
+.genie .picks button { justify-content:space-between; padding:12px 14px; line-height:1.5; }
+.picks span:last-child { text-align:right; flex-shrink:0; }
+.picks small { display:block; font-weight:400; }
+.voice { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.genie .voice button, .voice select { font:inherit; font-size:13px; color:var(--violet); padding:8px; border:0; background:transparent; min-height:40px; }
+.voice button[aria-pressed=true] { color:#b42318; background:#fff1ed; }
+.tracking { margin-block:12px; }
+.tracking ol { padding:0 0 0 20px; margin:0; }
+.tracking li { text-transform:capitalize; padding:4px; color:#667085; }
+.tracking .reached { color:#146744; }
+.tracking [aria-current] { font-weight:700; animation:stage-in .25s ease-out; }
+@keyframes stage-in { from { opacity:.45; transform:translateY(3px); } }
+@media (prefers-reduced-motion:reduce) {
+  .genie *, .tracking [aria-current] { animation:none; transition:none; }
+}
 .genie {
   display: grid;
   grid-template-columns: clamp(215px, 19vw, 290px) minmax(0, 1fr) clamp(

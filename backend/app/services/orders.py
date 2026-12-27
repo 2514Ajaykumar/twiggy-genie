@@ -73,7 +73,7 @@ def create_order_internal(db: Session, user: User, cart: Cart) -> Order:
 
 
 def reconcile_order(db: Session, order: Order) -> Order:
-    order = db.query(Order).filter(Order.id == order.id).with_for_update().first()
+    order = db.query(Order).filter(Order.id == order.id).populate_existing().with_for_update().first()
     if order.status in ("DELIVERED", "CANCELLED"):
         return order
     elapsed = (datetime.now(timezone.utc) - order.created_at).total_seconds()

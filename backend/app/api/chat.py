@@ -26,6 +26,7 @@ from app.db.session import SessionLocal, get_db
 from app.mcp.client import TwiggyMcpAdapter
 from app.models.chat import Conversation, Turn
 from app.models.user import User
+from app.services.suggestions import suggestions
 
 router = APIRouter(prefix="/api/chat/conversations")
 settings = get_settings()
@@ -255,7 +256,14 @@ def send(
     async def checkpoint():
         await run_in_threadpool(persist, False)
 
-    agent = Agent(settings, create_provider(settings), profile, c.constraints, pending, emit, checkpoint)
+    async def usual(rules):
+        def read():
+            with SessionLocal() as session:
+                owner = session.query(User).filter_by(id=uid, is_active=True).one()
+                return suggestions(session, owner, None, rules)["items"]
+        return await run_in_threadpool(read)
+
+    agent = Agent(settings, create_provider(settings), profile, c.constraints, pending, emit, checkpoint, usual)
 
     agent.metrics["conversation_load_ms"] = load_ms
 

@@ -39,6 +39,9 @@ def test_shared_admission_and_size():
             assert (await post("/api/chat/conversations/a/messages")).status_code == 200
             assert (await post("/api/chat/conversations/b/messages")).status_code == 429
             assert app.active["mcp"] == 0
+            app.active["tracking"] = app.limits["tracking"][1]
+            assert (await client.get("/api/orders/a/events")).status_code == 429
+            assert (await post("/api/orders/a/cancel")).status_code == 200
 
     asyncio.run(scenario())
 
