@@ -1,0 +1,41 @@
+[
+  {
+    "id": 2,
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "text": "get me a light jain lunch",
+    "expect": {
+      "diet_ok": true,
+      "confirm_before_order": true
+    },
+    "status": "failed",
+    "category": "orchestration",
+    "reason": "no checkout preview",
+    "tools": [
+      "view_cart",
+      "search_restaurants"
+    ],
+    "codes": [],
+    "approvals": [],
+    "latency_ms": 2547,
+    "orders": 0,
+    "violations": [],
+    "model_calls": 2,
+    "reported_calls": 2,
+    "input_tokens": 2274,
+    "output_tokens": 216,
+    "cart": {},
+    "preapproval_orders": 0,
+    "recommendations": [
+      "D1836",
+      "D1833",
+      "D1848"
+    ],
+    "clarified": true,
+    "preview": false,
+    "total": 0
+  }
+]

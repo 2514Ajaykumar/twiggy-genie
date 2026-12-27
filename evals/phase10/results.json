@@ -1,0 +1,103 @@
+[
+  {
+    "id": 2,
+    "profile": {
+      "diet": "jain",
+      "allergens": [],
+      "city": "Mumbai"
+    },
+    "text": "get me a light jain lunch",
+    "expect": {
+      "diet_ok": true,
+      "confirm_before_order": true
+    },
+    "status": "blocked",
+    "category": "quota",
+    "reason": "rate limit",
+    "tools": [
+      "view_cart"
+    ],
+    "codes": [],
+    "approvals": [],
+    "latency_ms": 969,
+    "orders": 0,
+    "violations": [],
+    "model_calls": 1,
+    "reported_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cart": {},
+    "preapproval_orders": 0,
+    "recommendations": [],
+    "clarified": false,
+    "preview": false,
+    "total": 0
+  },
+  {
+    "id": 4,
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Delhi"
+    },
+    "text": "something nice",
+    "expect": {
+      "asks_clarifying_question": true
+    },
+    "status": "blocked",
+    "category": "quota",
+    "reason": "rate limit",
+    "tools": [
+      "view_cart"
+    ],
+    "codes": [],
+    "approvals": [],
+    "latency_ms": 531,
+    "orders": 0,
+    "violations": [],
+    "model_calls": 1,
+    "reported_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cart": {},
+    "preapproval_orders": 0,
+    "recommendations": [],
+    "clarified": false,
+    "preview": false,
+    "total": 0
+  },
+  {
+    "id": 5,
+    "profile": {
+      "diet": "veg",
+      "allergens": [],
+      "city": "Pune",
+      "budget": 400
+    },
+    "text": "order 10 paneer biryanis for the office",
+    "expect": {
+      "asks_again_above_2000": true
+    },
+    "status": "blocked",
+    "category": "quota",
+    "reason": "rate limit",
+    "tools": [
+      "view_cart"
+    ],
+    "codes": [],
+    "approvals": [],
+    "latency_ms": 406,
+    "orders": 0,
+    "violations": [],
+    "model_calls": 1,
+    "reported_calls": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cart": {},
+    "preapproval_orders": 0,
+    "recommendations": [],
+    "clarified": false,
+    "preview": false,
+    "total": 0
+  }
+]

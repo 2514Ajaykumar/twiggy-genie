@@ -4,7 +4,7 @@
 
 ## Decision and access gate
 
-Use an owner-controlled **private** GitHub repository. Never give a secret to chat or commit a local environment file. Public web services and repository visibility are independent. The repository, last reported private, is [2514Ajaykumar/twiggy-genie](https://github.com/2514Ajaykumar/twiggy-genie) on main. Its existing README commit is preserved. Check the event's creation window and visibility rules with the organizer before publication. Git dates cannot establish platform repository creation time.
+Use [main](https://github.com/2514Ajaykumar/twiggy-genie) and keep all production credentials in their host dashboards. The owner approved public visibility after the Phase 10 audit.
 
 Use [Render Ohio](https://render.com/docs/regions) for the existing Neon us-east-2 project and [Vercel Vite](https://vercel.com/docs/frameworks/frontend/vite) for the SPA. Do not authorize paid resources. [Render Free](https://render.com/docs/free) shares 750 hours per workspace/calendar month, sleeps after 15 idle minutes, has cold starts and bandwidth/build quotas, and may suspend for excessive external traffic. Never create a temporary Render database. [Vercel Hobby](https://vercel.com/docs/plans/hobby) is subject to personal/noncommercial eligibility and usage limits. Confirm eligibility before using it for this event. [Neon](https://neon.com/pricing) and [Groq](https://console.groq.com/docs/rate-limits) have independent project or organization limits. Check actual plans and billing caps in their dashboards. Existing account charges are unknown.
 
@@ -20,17 +20,17 @@ The owner confirmed the frontend link as the permanent Vercel production domain.
 
 The earlier Groq 401 cleared after rotation. The [live checkout record](PHASE8.md) covers authenticated SSE, model usage, recovery and cancellation. Check SSE errors and usage even on HTTP 200. Keep JWT_SECRET stable. A separate mobile Chrome run also confirmed production model usage and checkout after rotation. When verifying a release, check that discovery emits recommendations without cart writes, one explicit add persists exactly one unit, and no order appears before confirmation. See the [browser retest](PHASE8.md#final-phase-8-browser-retest).
 
-Health does not expose a commit. Compare Render Events with GitHub main when repository access is available. The new laptop received Repository not found from origin. Current visibility and deployed SHA remain unconfirmed.
+[Phase 10 deployment comparison](PHASE10.md) supersedes earlier SHA uncertainty. Check Render deployment status and compare runtime files against main. Health alone cannot identify a build.
 
-For local checks on this laptop use backend/.venv/check/Scripts/python.exe. The copied parent environment points to the former laptop. Put PostgreSQL 19 bin on PATH for disposable clusters. For Inspector, prepend backend/.venv/node22/node_modules/node/bin to PATH for that process. Node 24.14.0 crashed during Inspector calls. Node 22.24.0 passed the same suite.
+Use a fresh Python 3.12 environment, PostgreSQL tools on PATH and Node 22 for Inspector.
 
 ## Initial setup
 
-1. Sign into Render and Vercel with the GitHub account that owns the repository. Grant each platform access only to the private Twiggy Genie repository. Use main and leave repository visibility private. Do not enter secrets into the SPA project.
+1. Sign into Render and Vercel with the GitHub account that owns the repository. Grant each platform access only to the Twiggy Genie repository. Use main. Do not enter secrets into the SPA project.
 
 2. In Vercel, import that repository under the eligible account. Set root directory `frontend`, framework Vite, Node 22, install command `npm ci`, build `npm run build`, output `dist`. Reserve the production domain. Do not use an ephemeral preview origin. If an initial build is needed to assign the domain, leave the backend URL unset and redeploy after step 4. No user authentication tests until both production origins are configured.
 3. Verify the selected Neon project and branch in its dashboard. Check backups. Run the migration commands once from a trusted checkout with the correct backend environment. Do not run migrations on every cold start. Never reset the database. Existing verified data needs no seed. Only for an empty authorized catalogue, use `.venv/Scripts/python scripts/seed.py` from backend. Its upsert updates catalogue rows, so review any drift first.
-4. In Render, select New Blueprint, connect the same private repository, choose main, review root `render.yaml` and confirm exactly one free Ohio Docker web service. Enter the three prompted values in Render only. Keep the generated JWT key stable. Check the account estimate before applying. Verify the actual HTTPS backend URL from the dashboard. Set Vercel Production `VITE_API_BASE_URL` to that origin without trailing slash, then redeploy Vercel. Check Render `ALLOWED_ORIGINS` exactly matches the final frontend HTTPS origin and redeploy if changed. Keep auto deploy off until verified. No custom backend domain without adjusting MCP host validation.
+4. In Render, select New Blueprint, connect the same repository, choose main, review root `render.yaml` and confirm exactly one free Ohio Docker web service. Enter the three prompted values in Render only. Keep the generated JWT key stable. Check the account estimate before applying. Verify the actual HTTPS backend URL from the dashboard. Set Vercel Production `VITE_API_BASE_URL` to that origin without trailing slash, then redeploy Vercel. Check Render `ALLOWED_ORIGINS` exactly matches the final frontend HTTPS origin and redeploy if changed. Keep auto deploy off until verified. No custom backend domain without adjusting MCP host validation.
 5. Only share the resulting public frontend and backend URLs for verification. Never share a bearer token or platform key. See PHASE8.md for observed checks.
 
 ## Render settings

@@ -240,3 +240,13 @@ Local SDK authentication and live Groq SSE passed. Mobile Chrome verified three 
 - git diff --cached --check passed after trimming a blank line. A staged credential marker scan returned zero matches. git push origin main and git ls-remote confirmed 1e7fea8 including 2fe3ed0. Git Credential Manager used browser authentication.
 - python scripts/phase9_smoke.py --chat passed with live Groq and disposable PostgreSQL after the retry interval. The initial search reported 961 tokens, one model call and two MCP calls in 1,703 ms. Six deterministic follow-ups verified allergen exclusion, a mild alternative, quantity and consent. Zero orders were placed.
 - HTTPX probes of the production domains returned health and readiness 200. Initial GET /api/suggestions returned 404. A cache-busted OpenAPI check found no Phase 9 routes and Vercel served index-vkPDF29A.js without the new markers. A hosted simulated delivery probe was rejected by automatic approval review and did not run.
+
+## Phase 10 release audit
+
+December 27, 2026. Documentation and evidence only. [Results](docs/PHASE10.md), [walkthrough](docs/WALKTHROUGH.md) and [submission checks](docs/SUBMISSION.md).
+
+- Python 3.12 with PYTEST_DISABLE_PLUGIN_AUTOLOAD=1, python -m pytest -q --tb=short --disable-warnings in backend passed 135 tests in 14.80s with one warning.
+- python scripts/checkout_races.py passed five PostgreSQL races. The --smoke run passed controlled HTTP MCP checkout, approval stages, substitution, duplicate protection and budget rollback. python ../evals/security_checks.py passed including rate limiting and isolation.
+- python -m pip check clean. pip list --format=freeze then python -m pip_audit -r .venv/pins10.txt --no-deps --disable-pip --progress-spinner off found no known vulnerabilities across 78 Windows environment pins. Frontend tsc --noEmit, npm.cmd run build (1,578 modules) and npm.cmd audit passed with zero reported vulnerabilities.
+- Git history and working file scan plus image review found no credentials. Owner explicitly approved publication with existing Git email metadata.
+- Live Inspector, disposable checkout, tracking, time-based suggestions, recall/reset and browser checks passed. Audio simulated. Three targeted run_evaluation.py cases blocked by Groq 429. After cooldown the deployed mobile Hinglish search succeeded in 3,000 ms. A separate local run_evaluation.py retry of case 2 failed after two Groq calls with clarification and no add or preview. Production English search hit quota again. Historical 35/40 unchanged. No runtime redeploy required. Confirm deadline eligibility before manual submission.

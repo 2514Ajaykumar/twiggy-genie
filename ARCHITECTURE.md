@@ -7,7 +7,6 @@ flowchart LR
     User[User] --> Web[React and Vite]
     MCPClient[External MCP Client] --> MCP[MCP Streamable HTTP /mcp]
     Web --> REST[FastAPI REST API]
-    Web --> MCP
     REST --> Services[Commerce and Safety Services]
     MCP --> Services
     REST --> Agent[Genie Agent]
@@ -25,11 +24,18 @@ erDiagram
     USER ||--o{ CART : owns
     USER ||--o{ ORDER : places
     USER ||--o{ CONVERSATION : has
-    CART ||--|{ CART_ITEM : contains
+    CART ||--o{ CART_ITEM : contains
     ORDER ||--|{ ORDER_ITEM : contains
     RESTAURANT ||--|{ DISH : serves
     CART_ITEM }o--|| DISH : references
-    ORDER_ITEM }o--|| DISH : snapshots
+    ORDER ||--o{ ORDER_EVENT : records
+    USER ||--o| USER_PROFILE : configures
+    CONVERSATION ||--o{ TURN : contains
+    CART ||--o{ CONFIRMATION : binds
+    CONFIRMATION ||--o{ CHECKOUT_APPROVAL : challenges
+    ORDER_ITEM {
+        string original_dish_id
+    }
     RESTAURANT {
         string id PK
         string city
@@ -43,6 +49,8 @@ erDiagram
     }
     USER {
         uuid id PK
+    }
+    USER_PROFILE {
         string diet
         string allergens
         string city
@@ -135,7 +143,7 @@ sequenceDiagram
     Checkout-->>Client: Confirmation ID and preview
     User->>Client: Explicit approval
     Client->>Checkout: POST /api/orders/place
-    Checkout->>PostgreSQL: Lock confirmation and cart
+    Checkout->>PostgreSQL: Lock active cart and profile, then confirmation
     Checkout->>PostgreSQL: Revalidate fingerprint, profile, prices and safety
     Checkout->>PostgreSQL: Create order, snapshots and consume confirmation
     PostgreSQL-->>Checkout: Atomic commit
@@ -164,7 +172,7 @@ sequenceDiagram
 
 The authenticated FastAPI route briefly locks the user row to claim a versioned turn. It commits and closes the request session before starting an async producer and SSE queue. Unfinished turns block the same user across conversations for up to five minutes. The producer has a 210-second deadline. The server must accept concurrent inbound requests to its MCP endpoint. Database connections use a pool of five with ten overflow slots per process.
 
-A conversation contains its owner, timestamps, version, title, typed request constraints and encrypted pending approval. A turn holds a unique submission UUID, user message and ordered JSONB event log, including assistant text, tool summaries and metrics. Text deltas coalesce in storage. The bounded context includes recent exchanges, recommendations, current cart and trusted profile fields. It excludes checkout secrets and address. There is no learned preference memory.
+A conversation contains its owner, timestamps, version, title, typed request constraints and encrypted pending approval. A turn holds a unique submission UUID, user message and ordered JSONB event log, including assistant text, tool summaries and metrics. Text deltas coalesce in storage. The bounded context includes recent exchanges, recommendations, current cart and trusted profile fields. It excludes checkout secrets and address. Delivered-order suggestions are computed separately as described below.
 
 The Gemini adapter disables SDK tool execution. The registry intersects MCP discovery with local typed contracts, removes private fields and projects compatible JSON Schema. The orchestrator passes parallel proposals through sequential checks. Mutations run inside MCP under a cart lock and version check. A replacement updates a cart row and validates the resulting cart before committing. The partial unique index permits many historical carts and one active cart per user.
 
@@ -207,3 +215,13 @@ Authenticated GET `/api/suggestions?hour=0..23` takes a device-local hour as a r
 GET `/api/orders/{order_id}/events` uses a bearer header and owner filter. A short database session samples the existing accelerated simulator every two seconds. The response ends at cancellation, delivery or a bounded stream lifetime. Reconnecting clients request the current snapshot. The tracking quota is 120 subscriptions per minute and eight concurrent streams per worker, separate from ordinary API slots.
 
 Hinglish normalization runs after the existing confirmation gate. It cannot generate consent. A mixed-language budget search can retrieve eligible cards through MCP before Groq summarizes them without mutation tools. Speech recognition only populates the draft. The browser owns speech synthesis. No new MCP tools, paid speech services or model credentials are required.
+
+## Production trust boundaries and trade-offs
+
+The Vercel SPA calls the Render API over HTTPS. CORS restricts browser origins. Authorization still depends on the JWT and owner-scoped database queries. Argon2 protects passwords. HS256 token checks include issuer, audience and expiry. External clients supply a bearer token to the MCP endpoint and collect human consent themselves.
+
+Restaurant descriptions and provider output are untrusted data. The registry separates model proposals from internal checkout actions. Agent.run checks intent and typed arguments before execution. Explicit spending caps block excess. A default-budget challenge and a high-value challenge can both apply. Safety checks cover only declared allergens.
+
+The checkout service stores a digest of an opaque random confirmation with a five-minute lifetime. Chat encrypts pending state with Fernet scoped to owner and conversation. Cart changes invalidate approvals. The transaction serializes placement and consumes the reviewed confirmation alongside order snapshots. This trades throughput on a single cart for replay protection. Order item snapshots retain the original dish ID independently of future catalogue edits.
+
+Chat streams progress, text and errors over SSE. A successful HTTP handshake alone says nothing about generation. Bounded turns and recent history limit model cost. Receipt SSE authorizes independently and follows the simulated order clock. Long connections, provider quotas and cold starts affect latency. Time-based suggestions and delivered-order recall use deterministic rules so they remain available during inference outages.

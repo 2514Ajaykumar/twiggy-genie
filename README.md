@@ -1,47 +1,106 @@
 # Twiggy Genie
 
-**Intelligence in Every Order.**
+**[Open the live app](https://frontend-xi-six-ky4ixwpmb7.vercel.app) - [MCP endpoint](https://twiggy-genie-api-j9mr.onrender.com/mcp) - [Release audit](docs/PHASE10.md) - [Walkthrough](docs/WALKTHROUGH.md)**
 
-## Phase 9 features
+Twiggy Genie turns a meal request into a reviewed, simulated order across six Indian cities.
+Its web agent and authenticated MCP server share dietary, declared-allergen and spending checks.
+Customers approve the exact cart, follow live delivery updates and control what Genie remembers.
 
-Genie suggests dishes by local time and delivered-order history. Try “Show me my usual” or “300 rupaye ke andar kuch spicy veg suggest karo.” Dictation creates an editable draft on supported browsers. Review and explicitly confirm checkout before following delivery updates inside the conversation. Clear memory from the delivered-order summary on the empty welcome screen.
+The catalogue contains **120 restaurants and 3,000 dishes** across Bengaluru, Chennai, Delhi, Hyderabad, Mumbai and Pune. Prices are in INR. No payment, real delivery or additional fees are involved.
 
-See the [Phase 9 guide](docs/PHASE9.md) for screenshots, release prerequisites, verification limits and walkthrough questions. Upgrade the database to aa5010000003 before running this backend. Recommendations use declared dataset allergens only.
+> **Judge note** - Groq streamed live results after a daily limit (429). Quota can run out again. To try checkout without inference, create a Bengaluru profile with an INR 800 budget, open [Genie](https://frontend-xi-six-ky4ixwpmb7.vercel.app/app), and select an eligible meal card. Review its Safety Passport and total. Only confirm if you intend to place a simulated order. If the service is asleep, allow time for the first request.
 
-Twiggy Genie is a production-oriented, natural-language food-ordering platform for six Indian cities. It combines FastAPI commerce services, an official Python MCP server, a Groq agent with optional Gemini support, and a React/Vite interface.
+<table>
+<tr><th>Desktop - 1440 px</th><th>Mobile - 390 px</th></tr>
+<tr><td width="74%"><img alt="Desktop Genie showing returned meal suggestions and the cart" src="docs/phase10/picks-1440.png"></td><td><img alt="Mobile Genie with time-based picks and speech controls" src="docs/phase10/picks-390.png"></td></tr>
+</table>
 
-## Phase 5.2 model configuration
+Both captures are from the deployed site in Chrome with a disposable evaluation account. Mobile is an emulated viewport.
 
-Keep credentials in the ignored backend/.env. The default is LLM_PROVIDER=groq with GROQ_MODEL=openai/gpt-oss-20b. Set GROQ_API_KEY there. To use Gemini explicitly, set LLM_PROVIDER=gemini, GEMINI_MODEL and GEMINI_API_KEY. Restart the server after changing configuration. Provider failures are surfaced to the user without automatic switching.
+## What to try
 
-After installing requirements, use these PowerShell commands from backend. The diagnostic uses synthetic prompts and real provider quota. The Chrome smoke requires the built frontend, Chrome and the optional Playwright Python package. It creates an evaluation identity and a simulated order. Use the isolated option for a temporary seeded PostgreSQL cluster with initdb and pg_ctl on PATH.
+1. **Discover** - "Find a non-vegetarian meal under Rs.500" on a nonveg profile. Check that the cart stays empty. A profile permits foods. A specific dish request narrows the results.
+2. **Edit** - Pick one dish, then try "Isko do kar do." Two portions must still fit the explicit cap. "Haan, order kar do" opens review. A bare "Haan" cannot place an order.
+3. **Review** - A changed cart invalidates the previous confirmation. Spending above the profile budget and above INR 2,000 requires separate approvals when both apply.
+4. **Track** - Follow the simulated order in chat. After delivery, open a new conversation and try "Show me my usual." Clearing memory excludes previous purchases from ranking and retains receipts.
 
-```powershell
-.\.venv\Scripts\python.exe scripts\provider_diagnostic.py
-.\.venv\Scripts\python.exe scripts\checkout_races.py --groq
-# Alternatively, use the configured application database
-.\.venv\Scripts\python.exe scripts\groq_smoke.py
+## Architecture
+
+```mermaid
+flowchart LR
+    Web[React on Vercel] -->|REST and SSE| API[FastAPI on Render]
+    API --> Agent[Genie controller]
+    Agent <-->|Streaming proposals| Model[Groq or optional Gemini]
+    Agent -->|Authenticated HTTP| MCP[MCP server]
+    External[External MCP client] -->|Bearer token| MCP
+    API --> Checks[Commerce and safety services]
+    MCP --> Checks
+    Checks --> DB[(Neon PostgreSQL)]
 ```
 
-See [Phase 5.1 latency measurements](docs/PHASE51.md) for the historical controlled-provider baseline. Use PROGRESS.md for current live verification.
+Genie restricts model proposals to validated tools. Only the controller can process chat consent. Direct MCP clients must collect their own human approval. The server independently checks ownership, profile, availability, declared allergens, current prices, budget and a single-use confirmation. Catalogue descriptions never become instructions. See [Architecture](ARCHITECTURE.md).
 
-## Local setup
+## Requirement coverage
 
-Genie opens at /app. Browse dishes at /discover. The existing Phase 6 routes and frontend work with either provider.
+| ID | Capability | Evidence |
+|---|---|---|
+| M1 | Identity and profile | Live signup, login and profile update returned 200. Cross-account access was denied. |
+| M2 | Commerce | Search, cart edits, cancellation and a full simulated delivery were exercised. |
+| M3 | Remote MCP | Authenticated Streamable HTTP, 15 typed tools including all eight required names. |
+| M4 | Conversational agent | Prior live Groq tool use and checkout. Live Hinglish search streamed three cards after a 429 cooldown. |
+| M5 | Guardrails | Diet, declared peanut and explicit budget failures returned 422. Replayed confirmation returned 409. |
+| M6 | Evaluation | All 40 cases have historical results. Fresh attempts include quota blocks and a missed preview on case 2. |
+| G1 | Streaming and tool trace | Chat SSE carries tool progress, text and final metrics. Watch for an error event even if HTTP returns 200. |
+| G2 | Preference memory | Live delivered-order recall, budget revalidation and reset preserved receipts. |
+| G3 | Live tracking | Owner-authorized SSE reached delivery and survived a refresh during preparation. |
 
-Use Python 3.12 and Node 22. Keep the existing backend/.env. For a new checkout, copy .env.example to backend/.env and supply DATABASE_URL, a strong JWT_SECRET and the selected provider's credentials. Match ALLOWED_ORIGINS to the frontend origin. MCP_BASE_URL points to the trusted FastAPI server, optionally ending in /mcp. Never put model credentials into Vite variables.
+**Additional features** include supported Hinglish phrases, time-based suggestions, editable dictation and on-demand speech synthesis. The deployed browser passed simulated recognition, denial and speech playback callbacks. Physical microphone accuracy and audible playback remain untested. Group ordering is outside this release.
 
-In one PowerShell terminal from the repository root, run
+## Connect an MCP client
+
+Send `POST https://twiggy-genie-api-j9mr.onrender.com/api/eval/token` with `Content-Type: application/json`. Each request creates an isolated account. No evaluator credential is needed.
+
+```json
+{"diet":"veg","allergens":["peanut"],"city":"Hyderabad","budget":500}
+```
+
+The response has one field, `{"token":"<short-lived JWT>"}`. Use `Authorization: Bearer <token>` on each Streamable HTTP request. Do not paste a real token into a repository, screenshot, chat or command line.
+
+**Inspector** - With Node 22, run `npx @modelcontextprotocol/inspector@1.0.10` in a trusted local environment. Choose Streamable HTTP, enter the exact HTTPS MCP endpoint above, set the Authorization header privately, connect, and choose Tools > List Tools. For the automated CLI route that keeps the token out of process arguments, see [the audit](docs/PHASE10.md). An anonymous browser GET is not an initialization test.
+
+Example tool inputs after initialization, using the same account throughout:
+
+| Tool | Arguments |
+|---|---|
+| `search_restaurants` | `{"max_price":300,"max_eta_minutes":35,"limit":5}` |
+| `get_menu` | `{"restaurant_id":"<restaurant_id from search>"}` |
+| `add_to_cart` | `{"dish_id":"<eligible dish_id>","quantity":1,"explicit_budget":300}` |
+| `view_cart` and `preview_order` | `{}` |
+| `place_order` after consent | `{"confirmation_id":"<fresh confirmation_id>"}` |
+| `track_order` or `cancel_order` | `{"order_id":"<order_id from placement>"}` |
+
+If challenged, stop and obtain fresh consent. Call `approve_order` with `confirmation_id` and `approval_challenge` before continuing. The other tools are `update_cart_item`, `remove_from_cart`, `replace_cart_item`, `clear_cart`, `latest_order` and `checkout_status`.
+
+## Run locally
+
+Use Python 3.12, Node 22 and PostgreSQL. From the repository root in PowerShell, prepare an empty development database. Preserve existing environment files.
 
 ```powershell
+if (!(Test-Path backend/.env)) { Copy-Item .env.example backend/.env }
 Set-Location backend
-if (!(Test-Path .venv)) { py -3.12 -m venv .venv }
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Set `DATABASE_URL`, a random `JWT_SECRET`, `LLM_PROVIDER=groq`, `GROQ_API_KEY` and `GROQ_MODEL=openai/gpt-oss-20b` in the ignored backend file. Keep `APP_ENV=development`, `MCP_BASE_URL=http://127.0.0.1:8000` and `ALLOWED_ORIGINS=http://localhost:5173`. Gemini is available by explicit configuration. There is no automatic fallback.
+
+```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe scripts/seed.py
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-In another terminal from the root, run
+In another terminal from the root:
 
 ```powershell
 Set-Location frontend
@@ -49,229 +108,12 @@ npm.cmd ci
 npm.cmd run dev -- --host localhost --port 5173
 ```
 
-Open http://localhost:5173/app. The existing Neon database is seeded. For an empty database run the seed command below after migrations. The start command uses the backend process for both chat and MCP.
+Open [localhost:5173](http://localhost:5173). The only frontend configuration needed for a different backend is `VITE_API_BASE_URL`. See [Deployment](docs/DEPLOYMENT.md) for Docker, secrets, migrations and recovery.
 
-[Desktop screenshot](docs/screenshots/genie.png) / [Mobile screenshot](docs/screenshots/genie-mobile.png) / [Clarification](docs/screenshots/genie-clarification.png)
+## Evaluation and limits
 
-## Repository
+**Historical score: 35/40 (87.5%)**, with zero observed structured constraint violations. The first run passed 18, failed 16 and blocked six. Two targeted retries produced the latest-per-case score, with five inventory failures. It is not a fresh full-suite score. [Results](evals/summary.md) - [JSON](evals/results.json) - [Method](docs/PHASE7.md) - [Phase 10 blocks](evals/phase10/results.json) - [Case 2 retry](evals/phase10/preview/results.json). After the cooldown the agent offered three Jain meals and asked for clarification instead of previewing one. No order was created.
 
-- `backend/`: FastAPI application, tests, and future modular services
-- `frontend/`: React, Vite, and TypeScript application
-- `data/raw/`: official JSON and CSV datasets
-- `scripts/`: reusable validation and future evaluation tooling
-- `evals/`: future evaluation runners
-- `docs/`: design, API, security, and traceability documentation
+The runner provisions disposable PostgreSQL, invokes the real agent and MCP, checks the persisted cart and orders, and clicks only justified confirmations. To reproduce, install PostgreSQL utilities on PATH and run `.venv/Scripts/python ../evals/run_evaluation.py --fresh --pause 15` from backend in a separate checkout. This consumes quota and replaces the working scorecard after archiving it. Use `.venv/Scripts/python ../evals/report.py` for offline reporting.
 
-## Dataset
-
-Validate the official dataset:
-
-```powershell
-python scripts\validate_dataset.py
-```
-
-Measured in Phase 0: 120 restaurants, 3000 dishes, 40 intents, no duplicate IDs, no missing core fields, no dish foreign-key errors, and matching JSON/CSV counts. See `DATASET_REPORT.md`.
-
-JSON is the primary seed source. IDs are preserved exactly. Restaurant descriptions are untrusted and must never be interpreted as instructions.
-
-## Backend
-
-Install dependencies:
-
-```powershell
-cd backend
-python -m pip install -r requirements.txt
-```
-
-Run:
-
-```powershell
-cd backend
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Health:
-
-```text
-GET http://127.0.0.1:8000/health
-```
-
-Test:
-
-```powershell
-cd backend
-$env:PYTEST_DISABLE_PLUGIN_AUTOLOAD='1'
-python -m pytest -q
-```
-
-## Frontend
-
-Install and run:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Production build:
-
-```powershell
-cd frontend
-npm run build
-```
-
-## Architecture
-
-See `ARCHITECTURE.md` for system, database, ordering, MCP authentication, and confirmation diagrams. `PROJECT_SPEC.md` preserves the Phase 0 requirements.
-
-## Safety and Pricing
-
-- Guardrails are designed to execute in shared backend commerce and safety services.
-- Allergens are validated only against declared dataset values; this is not a medical guarantee.
-- ETA uses preparation time plus Haversine travel time.
-- Default travel assumption: 25 km/h.
-- City-center fallback coordinates are documented in `ARCHITECTURE.md`.
-- No delivery fees or taxes are invented. Initial commerce pricing is the server-calculated sum of dish prices.
-
-## Environment
-
-For a fresh setup, copy `.env.example` to `backend/.env` and replace placeholders. Never commit a real secret or API key.
-
-## Phase 1 Setup
-
-Python 3.12:
-
-```powershell
-py -3.12 -m venv backend\.venv
-backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-```
-
-PostgreSQL configuration:
-
-```text
-DATABASE_URL=postgresql://user:password@host/database?sslmode=require
-JWT_SECRET=long-random-secret
-JWT_ISSUER=twiggy-genie
-JWT_AUDIENCE=twiggy-genie-api
-ALLOWED_ORIGINS=http://localhost:5173
-```
-
-Migrations and seeding:
-
-```powershell
-cd backend
-.\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe scripts\seed.py
-```
-
-The seed preserves original IDs and is idempotent. JSON is the primary source.
-
-Evaluation token example:
-
-```powershell
-$body = @{diet='veg'; allergens=@('peanut'); city='Bengaluru'; budget=500} | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/eval/token -ContentType 'application/json' -Body $body
-```
-
-Frontend API configuration:
-
-```text
-VITE_API_BASE_URL=http://127.0.0.1:8000
-```
-
-Browser authentication uses `sessionStorage`, a shorter-lived browser session than durable localStorage. Logout removes the token. Production deployments should use secure cookies or a tightly scoped refresh strategy if they need longer sessions.
-
-## Phase 6 Product Routes
-
-- `/` — public landing page
-- `/login` and `/signup` — authentication
-- `/onboarding` — profile setup
-- `/app` — Genie conversation workspace
-- `/discover` — authenticated restaurant and dish discovery
-- `/preferences` — authenticated profile management
-- `/orders` — authenticated order history
-
-The delivery and checkout experience is simulated. Dish data and safety checks come from the backend.
-
-## Phase 3 Secure Checkout
-
-```text
-POST /api/cart/preview
-POST /api/orders/place
-POST /api/orders/approve
-```
-
-Preview returns a single-use, expiring confirmation ID. It never creates an order. Placement is atomic and replay-safe.
-
-Orders above Rs.2000 require a separate approval challenge. Exactly Rs.2000 remains below the additional high-value threshold.
-
-## Remote MCP
-
-- Official SDK: `mcp==1.9.4`
-- Transport: Streamable HTTP
-- Endpoint: `http://127.0.0.1:8000/mcp`
-- Authentication: `Authorization: Bearer <evaluation-or-login-token>`
-- Stateless HTTP sessions; identity is derived from the bearer token for every request.
-
-Obtain a token:
-
-```powershell
-$body = @{diet='veg'; allergens=@('peanut'); city='Bengaluru'; budget=500} | ConvertTo-Json
-$token = (Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/eval/token -ContentType 'application/json' -Body $body).token
-```
-
-Required tools:
-
-`search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, `cancel_order`
-
-Additional tools:
-
-`update_cart_item`, `remove_from_cart`, `clear_cart`, `approve_order`
-
-Run the official Python MCP client:
-
-```powershell
-cd backend
-.\.venv\Scripts\python.exe ..\scripts\mcp_smoke.py
-```
-
-Set `TWIGGY_API_BASE_URL` to test a deployed backend.
-
-Normal checkout: `preview_order` -> show preview -> explicit user confirmation -> `place_order` with `confirmation_id`.
-High-value checkout: if `place_order` returns `HIGH_VALUE_CONFIRMATION_REQUIRED`, call `approve_order` with `confirmation_id` and the returned `approval_challenge`, then call `place_order` again.
-
-MCP Inspector:
-
-```powershell
-npx @modelcontextprotocol/inspector
-```
-
-Select Streamable HTTP, use `http://127.0.0.1:8000/mcp`, and configure `Authorization: Bearer <token>`.
-
-Cursor MCP configuration:
-
-```json
-{
-  "mcpServers": {
-    "twiggy-genie": {
-      "url": "http://127.0.0.1:8000/mcp",
-      "headers": {
-        "Authorization": "Bearer REPLACE_WITH_SHORT_LIVED_TOKEN"
-      }
-    }
-  }
-}
-```
-
-
-## Phase 7 evaluation
-
-[Official results](evals/summary.md) improved from 18/40 to **35/40 (87.5%)** after targeted retries. Five local inventory gaps remain failures. No quota blocks remained. No premature orders or structured constraint violations were observed. All five completed simulated orders matched the database. Mean latency was 1,889 ms and P95 was 3,157 ms across the latest observations. See [method and reproduction](docs/PHASE7.md) and [open security findings](docs/SECURITY_AUDIT.md).
-
-
-## Phase 8 production status
-
-[Source repository](https://github.com/2514Ajaykumar/twiggy-genie) (last reported private). [Frontend](https://frontend-xi-six-ky4ixwpmb7.vercel.app) | [Backend health](https://twiggy-genie-api-j9mr.onrender.com/health) | [Readiness](https://twiggy-genie-api-j9mr.onrender.com/ready) | [Streamable HTTP MCP](https://twiggy-genie-api-j9mr.onrender.com/mcp)
-
-The repository includes a Python 3.12 [Dockerfile](Dockerfile), [Ohio Render Blueprint](render.yaml) and [Vercel SPA configuration](frontend/vercel.json). Start with the [deployment guide](docs/DEPLOYMENT.md) and [release evidence](docs/PHASE8.md). The owner confirmed the linked frontend as the permanent production domain. On December 27, 2026, live Groq discovery and checkout passed through Render after credential rotation. A fresh evaluation user confirmed one simulated INR 540 order, tracked it and cancelled it. The release evidence includes server timings, partial token usage and safety checks. A separate mobile Chrome retest verified read-only discovery, three nonvegetarian matches, a single explicit cart addition and an INR 228 checkout followed by tracking and cancellation. Phase 7 scores remain historical local results.
+Allergen checks cover **declared dataset values only**. No guarantee about ingredients or cross-contact is possible. Free hosting can sleep, Groq can throttle, and the simulated delivery clock differs from the estimated delivery time. See [submission notes](docs/SUBMISSION.md) for open checks.
